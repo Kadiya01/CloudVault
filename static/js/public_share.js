@@ -123,7 +123,7 @@
         } else if (err.status === 404 || err.state === "not_found") {
             showError("Link Not Found", "The requested shared file does not exist or has been removed.", "not_found");
         } else {
-            showError("Link Unavailable", err.message || "An error occurred while loading this link.", "not_found");
+            showError("Link Unavailable", err.message || "An error occurred while loading this link.", "invalid");
         }
     });
 })();
