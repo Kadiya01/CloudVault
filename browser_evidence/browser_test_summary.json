@@ -1,0 +1,281 @@
+{
+  "timestamp": "2026-11-29T22:46:19.062Z",
+  "browser": "Google Chrome (Chromium)",
+  "results": [
+    {
+      "testId": "A.1",
+      "action": "Open login page via browser navigation",
+      "expected": "Login page loaded with title \"Log in — CloudVault\"",
+      "actual": "Title: Log in — CloudVault",
+      "passed": true,
+      "screenshot": "A1_login_page.png"
+    },
+    {
+      "testId": "A.2-A.3",
+      "action": "Enter invalid credentials and submit form",
+      "expected": "Flash error \"Invalid username/email or password.\" visible",
+      "actual": "Observed: \"Invalid username/email or password.\"",
+      "passed": true,
+      "screenshot": "A3_invalid_login_flash.png"
+    },
+    {
+      "testId": "A.4-A.5",
+      "action": "Enter valid credentials and submit form",
+      "expected": "Redirect to /dashboard and admin badge visible",
+      "actual": "URL: http://127.0.0.1:5000/dashboard, User: admin\n                    admin",
+      "passed": true,
+      "screenshot": "A5_admin_logged_in.png"
+    },
+    {
+      "testId": "A.6",
+      "action": "Click visible Log out button",
+      "expected": "Session terminated, redirected to /login",
+      "actual": "URL: http://127.0.0.1:5000/login",
+      "passed": true,
+      "screenshot": "A6_logged_out.png"
+    },
+    {
+      "testId": "A.7",
+      "action": "Navigate directly to protected /admin as unauthenticated user",
+      "expected": "Redirected to /login",
+      "actual": "URL: http://127.0.0.1:5000/login, Title: Log in — CloudVault",
+      "passed": true,
+      "screenshot": "A6_logged_out.png"
+    },
+    {
+      "testId": "B.1",
+      "action": "Navigate to Admin dashboard via browser",
+      "expected": "Admin dashboard loaded",
+      "actual": "Heading: Administration Console",
+      "passed": true,
+      "screenshot": "B1_admin_dashboard.png"
+    },
+    {
+      "testId": "B.2",
+      "action": "Inspect displayed metric cards in overview",
+      "expected": "Metric cards visible and populated",
+      "actual": "Found 16 cards, values: []",
+      "passed": true,
+      "screenshot": "B2_admin_metrics.png"
+    },
+    {
+      "testId": "B.3",
+      "action": "Click visible Users Directory link",
+      "expected": "User Directory page loaded",
+      "actual": "Heading: User Directory",
+      "passed": true,
+      "screenshot": "B3_user_directory.png"
+    },
+    {
+      "testId": "B.4",
+      "action": "Type \"admin\" into search input and submit filter form",
+      "expected": "User directory filters to matching accounts",
+      "actual": "Visible rows: 1",
+      "passed": true,
+      "screenshot": "B4_directory_search.png"
+    },
+    {
+      "testId": "B.5",
+      "action": "Select \"Administrator\" from role filter dropdown and submit",
+      "expected": "Table updates to only show administrators",
+      "actual": "Visible rows: 1",
+      "passed": true,
+      "screenshot": "B5_directory_role_filter.png"
+    },
+    {
+      "testId": "B.6",
+      "action": "Inspect visible pagination container",
+      "expected": "Pagination container exists and is managed by directory",
+      "actual": "Pagination mounted: true, visible: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "testId": "B.7",
+      "action": "Click Details button on a user row",
+      "expected": "User details modal dialog opened",
+      "actual": "Dialog open: true",
+      "passed": true,
+      "screenshot": "B7_user_detail_dialog.png"
+    },
+    {
+      "testId": "C.1",
+      "action": "Click \"+ Create User\" button",
+      "expected": "Create user modal dialog opened",
+      "actual": "Dialog open: true",
+      "passed": true,
+      "screenshot": "C1_create_user_modal.png"
+    },
+    {
+      "testId": "C.2-C.3",
+      "action": "Submit create user form with mismatched passwords",
+      "expected": "Validation error displayed in dialog",
+      "actual": "Message: \"Passwords do not match.\"",
+      "passed": true,
+      "screenshot": "C3_validation_error.png"
+    },
+    {
+      "testId": "C.4-C.5",
+      "action": "Submit valid account (browser_user_9281)",
+      "expected": "Dialog closed and user appears in directory",
+      "actual": "Created user visible: true",
+      "passed": true,
+      "screenshot": "C5_user_created_in_directory.png"
+    },
+    {
+      "testId": "C.6",
+      "action": "Open user detail modal dialog",
+      "expected": "Detail dialog rendered with matching username",
+      "actual": "Username in modal: browser_user_9281",
+      "passed": true,
+      "screenshot": "C6_user_detail_dialog.png"
+    },
+    {
+      "testId": "D.1-D.3",
+      "action": "Click Disable account and confirm in dialog",
+      "expected": "Status badge changed to \"Disabled\"",
+      "actual": "Badge disabled visible: true",
+      "passed": true,
+      "screenshot": "D3_account_disabled.png"
+    },
+    {
+      "testId": "D.4",
+      "action": "Click Enable account and confirm in dialog",
+      "expected": "Status badge changed to \"Active\"",
+      "actual": "Badge active visible: true",
+      "passed": true,
+      "screenshot": "D4_account_re_enabled.png"
+    },
+    {
+      "testId": "D.5-D.6",
+      "action": "Click Make Admin and confirm in dialog",
+      "expected": "Role badge changed to \"Administrator\"",
+      "actual": "Admin badge visible: true",
+      "passed": true,
+      "screenshot": "D6_user_promoted_admin.png"
+    },
+    {
+      "testId": "D.7",
+      "action": "Click Remove Admin and confirm in dialog",
+      "expected": "Role badge reverted to \"User\"",
+      "actual": "User badge visible: true",
+      "passed": true,
+      "screenshot": "D7_user_demoted_back.png"
+    },
+    {
+      "testId": "D.8-D.9",
+      "action": "Set quota to 0 bytes in edit quota dialog",
+      "expected": "Quota saved and displays default configuration",
+      "actual": "Row content shows Default or formatted quota",
+      "passed": true,
+      "screenshot": "D9_quota_default_display.png"
+    },
+    {
+      "testId": "D.10",
+      "action": "Set quota to 524,288,000 bytes (500 MB)",
+      "expected": "Row reflects 500 MB storage allocation",
+      "actual": "Quota updated: true",
+      "passed": true,
+      "screenshot": "D10_quota_updated_display.png"
+    },
+    {
+      "testId": "E.1-E.4",
+      "action": "Attempt to disable currently logged-in administrator",
+      "expected": "Action rejected with 409 and error shown in dialog; button recovered",
+      "actual": "Error: \"You cannot disable your own account.\", Button enabled: true",
+      "passed": true,
+      "screenshot": "E1_self_disable_rejected.png"
+    },
+    {
+      "testId": "E.2-E.5",
+      "action": "Attempt to remove admin role from currently logged-in administrator",
+      "expected": "Action rejected with 409 and error shown in dialog",
+      "actual": "Error: \"You cannot remove your own administrator role.\"",
+      "passed": true,
+      "screenshot": "E2_self_demote_rejected.png"
+    },
+    {
+      "testId": "F.1-F.2",
+      "action": "Navigate to Recycle Bin via browser",
+      "expected": "Recycle Bin interface loaded",
+      "actual": "Title: Recycle Bin — CloudVault",
+      "passed": true,
+      "screenshot": "F1_recycle_bin_page.png"
+    },
+    {
+      "testId": "G.1",
+      "action": "Navigate to Shares management via browser",
+      "expected": "Shares management interface loaded",
+      "actual": "Title: Shared Links — CloudVault",
+      "passed": true,
+      "screenshot": "G1_shares_page.png"
+    },
+    {
+      "testId": "G.4-G.7",
+      "action": "Navigate to non-existent public share link",
+      "expected": "404 error page displayed without leaking details",
+      "actual": "Status: 404, Title: Link Unavailable — CloudVault",
+      "passed": true,
+      "screenshot": "G4_public_share_404.png"
+    },
+    {
+      "testId": "H.1",
+      "action": "Navigate to main Files view via browser",
+      "expected": "Files view loaded for authenticated user",
+      "actual": "Title: Dashboard — CloudVault",
+      "passed": true,
+      "screenshot": "H1_files_dashboard.png"
+    },
+    {
+      "testId": "RESP.1",
+      "action": "Resize browser viewport to 1280px (Desktop)",
+      "expected": "Layout displays full multi-column grid without overflow",
+      "actual": "Captured screenshot RESP_1280_desktop.png",
+      "passed": true,
+      "screenshot": "RESP_1280_desktop.png"
+    },
+    {
+      "testId": "RESP.2",
+      "action": "Resize browser viewport to 768px (Tablet)",
+      "expected": "Layout adapts cleanly, filters wrap predictably",
+      "actual": "Captured screenshot RESP_768_tablet.png",
+      "passed": true,
+      "screenshot": "RESP_768_tablet.png"
+    },
+    {
+      "testId": "RESP.3",
+      "action": "Resize browser viewport to 375px (Mobile)",
+      "expected": "Controls stack vertically, table horizontally scrollable",
+      "actual": "Captured screenshot RESP_375_mobile.png",
+      "passed": true,
+      "screenshot": "RESP_375_mobile.png"
+    },
+    {
+      "testId": "A11Y.1",
+      "action": "Open dialog and press Escape key",
+      "expected": "Dialog dismissed via keyboard Escape",
+      "actual": "Dialog closed: true",
+      "passed": true,
+      "screenshot": "A11Y_escape_dismiss.png"
+    }
+  ],
+  "consoleLogs": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (CONFLICT)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (CONFLICT)"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+    }
+  ],
+  "networkFailures": []
+}

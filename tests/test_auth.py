@@ -263,7 +263,7 @@ def test_admin_can_access_admin(client, app):
     login(client, identifier="root")
     response = client.get("/admin")
     assert response.status_code == 200
-    assert b"Administrator area" in response.data
+    assert b"Administration Console" in response.data
 
 
 def test_user_cannot_elevate_role_via_profile_data(client, app):

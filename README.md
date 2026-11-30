@@ -72,6 +72,43 @@ The command prompts for username, email and password (password input is hidden
 and confirmed). The password is hashed before storage and is never printed.
 Username and email uniqueness are enforced.
 
+## Administration account management (Stage 7)
+
+Signed-in administrators can create and manage accounts through the admin API.
+All endpoints require an administrator session; mutations also require the CSRF
+token. Responses are JSON and never include password hashes or session data.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/admin/overview` | Read-only system metrics |
+| `GET /api/admin/users` | Paginated, searchable and filterable user directory |
+| `GET /api/admin/users/<id>` | Single user details |
+| `POST /api/admin/users` | Create a standard user |
+| `PATCH /api/admin/users/<id>` | Update account status, role or quota |
+
+`PATCH` accepts any combination of `is_active` (boolean or `0`/`1`), `role`
+(`user` or `admin`) and `quota_bytes` (non-negative integer; `0` keeps the
+configured default quota). Empty requests, unknown fields and invalid values are
+rejected.
+
+Account enable/disable changes `users.is_active`. Disabling blocks sign-in and
+clears the account's existing session on its next request; public share links are
+unchanged by disabling an account. Role changes take effect on the target user's
+next request. Quota changes never delete existing files: reducing a quota below
+current usage only prevents further uploads until usage falls under the limit.
+
+Administrator protections are enforced server-side inside a
+`BEGIN IMMEDIATE` transaction: administrators cannot disable their own account or
+remove their own administrator role, and the last active administrator cannot be
+disabled or demoted (including concurrent attempts).
+
+Every successful change writes an `activity_logs` row in the same transaction
+with the acting administrator, target user, action, before/after values and IP
+address. Actions are `admin_user_created`, `admin_user_enabled`,
+`admin_user_disabled`, `admin_user_role_changed` and
+`admin_user_quota_changed`. If the audit insert fails, the account change is
+rolled back.
+
 ## Routes
 
 | Route | Method | Access |
@@ -82,6 +119,11 @@ Username and email uniqueness are enforced.
 | `/logout` | POST | Any authenticated user |
 | `/dashboard` | GET | Authenticated users |
 | `/admin` | GET | Administrators only |
+| `/admin/users` | GET | Administrators only |
+| `/admin/users/<id>` | GET | Administrators only |
+| `/api/admin/overview` | GET | Administrators only (JSON) |
+| `/api/admin/users` | GET, POST | Administrators only (JSON; CSRF header for POST) |
+| `/api/admin/users/<id>` | GET, PATCH | Administrators only (JSON; CSRF header for PATCH) |
 | `/files` | GET | Authenticated users |
 | `/folders/<id>` | GET | Authenticated owner |
 | `/folders` | POST | Authenticated users |
@@ -258,12 +300,14 @@ backup is out of scope for this project.
 python -m pytest -q
 ```
 
-Tests use isolated temporary databases and explicit test secrets; the
-development database is never used.
+Tests use isolated temporary databases, storage, backup and temporary-upload
+directories with explicit test secrets; the development database and project
+storage are never used.
 
-Current result: **66 passed** (Stage 1/1.1 database tests plus Stage 2
-authentication, access-control, CSRF and administrator CLI tests). Stage 3 and
-Stage 4 tests are deferred by the stage instructions. Stage 4 was checked with
-Python compilation, template parsing, route inspection, JavaScript syntax
-validation and an isolated temporary-database implementation smoke test; this
-is not formal pytest evidence.
+Current result: **187 passed, 1 skipped**. The suite covers Stage 1/1.1
+database constraints, Stage 2 authentication/access control/CSRF, Stage 3
+files, folders, tags, quota and soft deletion, Stage 4 resumable uploads,
+Stage 5 versions/backup verification, Stage 6 recycle bin and shares, Stage 7
+administration, and Stage 8 security/regression scenarios. The skipped test
+requires creating a symbolic link, which some Windows configurations do not
+permit.

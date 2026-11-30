@@ -1,18 +1,229 @@
 {% extends "base.html" %}
-{% block title %}Administration — CloudVault{% endblock %}
+{% block title %}Administration Overview — CloudVault{% endblock %}
 
 {% block content %}
-<section class="panel">
-    <h1>Administrator area</h1>
-    <p class="muted">This page is restricted to accounts with the administrator role.</p>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
 
-    <dl class="detail-list">
-        <dt>Registered accounts</dt>
-        <dd>{{ user_count }}</dd>
-        <dt>Signed in as</dt>
-        <dd>{{ current_user['username'] }}</dd>
-    </dl>
+<section class="admin-dashboard-page" data-admin-overview-page>
+    <div class="admin-header-row">
+        <div>
+            <h1>Administration Console</h1>
+            <p class="muted">System metrics, storage statistics, user registry, and security overview.</p>
+        </div>
+        <div class="admin-header-actions">
+            <a href="/admin/users" class="btn btn-primary btn-sm">User Directory &rarr;</a>
+            <button type="button" class="btn btn-secondary btn-sm" data-refresh-overview aria-label="Refresh overview data">
+                Refresh Metrics
+            </button>
+        </div>
+    </div>
 
-    <p class="muted">Full administration tools are implemented in a later stage.</p>
+    <!-- Sub-navigation -->
+    <nav class="admin-subnav" aria-label="Admin Sections">
+        <a href="{{ url_for('auth.admin') }}" class="admin-subnav-link active" aria-current="page">Overview</a>
+        <a href="/admin/users" class="admin-subnav-link">Users Directory</a>
+    </nav>
+
+    <!-- Loading State -->
+    <div class="admin-loading" data-overview-loading>
+        <div class="admin-spinner" aria-hidden="true"></div>
+        <p>Loading administration overview metrics...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="admin-error-panel" data-overview-error style="display: none;" role="alert">
+        <h3 data-error-title>Unable to load dashboard data</h3>
+        <p class="error-text" data-error-message>Could not connect to the administration statistics endpoint.</p>
+        <button type="button" class="btn btn-secondary btn-sm" data-overview-retry>Try Again</button>
+    </div>
+
+    <!-- Metrics Content -->
+    <div data-overview-content style="display: none;">
+        <!-- 1. User Statistics -->
+        <div class="admin-section">
+            <h2 class="admin-section-title">
+                <span aria-hidden="true">👥</span> User Accounts
+            </h2>
+            <div class="stat-grid">
+                <div class="stat-card stat-card-users">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Total Registered</span>
+                        <span class="stat-card-icon" aria-hidden="true">👤</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="users.total">—</div>
+                    <div class="stat-card-meta">All registered accounts</div>
+                </div>
+
+                <div class="stat-card stat-card-users stat-card-success">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Active Users</span>
+                        <span class="stat-card-icon" aria-hidden="true">✅</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="users.active">—</div>
+                    <div class="stat-card-meta">Permitted to sign in</div>
+                </div>
+
+                <div class="stat-card stat-card-users stat-card-danger">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Disabled Users</span>
+                        <span class="stat-card-icon" aria-hidden="true">🚫</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="users.disabled">—</div>
+                    <div class="stat-card-meta">Suspended or inactive</div>
+                </div>
+
+                <div class="stat-card stat-card-users">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Administrators</span>
+                        <span class="stat-card-icon" aria-hidden="true">🛡️</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="users.admins">—</div>
+                    <div class="stat-card-meta">Admin role assigned</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Files and Storage Statistics -->
+        <div class="admin-section">
+            <h2 class="admin-section-title">
+                <span aria-hidden="true">📁</span> Files &amp; Storage
+            </h2>
+            <div class="stat-grid">
+                <div class="stat-card stat-card-files">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Active Files</span>
+                        <span class="stat-card-icon" aria-hidden="true">📄</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="files.active">—</div>
+                    <div class="stat-card-meta">Active in user drives</div>
+                </div>
+
+                <div class="stat-card stat-card-files stat-card-warning">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Deleted Files</span>
+                        <span class="stat-card-icon" aria-hidden="true">🗑️</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="files.deleted">—</div>
+                    <div class="stat-card-meta">Currently in recycle bin</div>
+                </div>
+
+                <div class="stat-card stat-card-files">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Storage Used</span>
+                        <span class="stat-card-icon" aria-hidden="true">💾</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="files.storage_used_bytes">—</div>
+                    <div class="stat-card-meta">Primary disk utilization</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Sharing Statistics -->
+        <div class="admin-section">
+            <h2 class="admin-section-title">
+                <span aria-hidden="true">🔗</span> Shared Links
+            </h2>
+            <div class="stat-grid">
+                <div class="stat-card stat-card-shares stat-card-success">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Active Shares</span>
+                        <span class="stat-card-icon" aria-hidden="true">🌐</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="shares.active">—</div>
+                    <div class="stat-card-meta">Publicly accessible</div>
+                </div>
+
+                <div class="stat-card stat-card-shares stat-card-warning">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Expired Shares</span>
+                        <span class="stat-card-icon" aria-hidden="true">⏳</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="shares.expired">—</div>
+                    <div class="stat-card-meta">Past validity timestamp</div>
+                </div>
+
+                <div class="stat-card stat-card-shares stat-card-danger">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Revoked Shares</span>
+                        <span class="stat-card-icon" aria-hidden="true">🚫</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="shares.revoked">—</div>
+                    <div class="stat-card-meta">Revoked by owner</div>
+                </div>
+
+                <div class="stat-card stat-card-shares">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Unavailable Shares</span>
+                        <span class="stat-card-icon" aria-hidden="true">⚠️</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="shares.unavailable">—</div>
+                    <div class="stat-card-meta">Deleted or missing target</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Backup Statistics -->
+        <div class="admin-section">
+            <h2 class="admin-section-title">
+                <span aria-hidden="true">📦</span> Backups &amp; Versions
+            </h2>
+            <div class="stat-grid">
+                <div class="stat-card stat-card-backups">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Total Backups</span>
+                        <span class="stat-card-icon" aria-hidden="true">📚</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="backups.total">—</div>
+                    <div class="stat-card-meta">Retained snapshots</div>
+                </div>
+
+                <div class="stat-card stat-card-backups stat-card-success">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Verified Backups</span>
+                        <span class="stat-card-icon" aria-hidden="true">✔️</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="backups.verified">—</div>
+                    <div class="stat-card-meta">Valid checksum match</div>
+                </div>
+
+                <div class="stat-card stat-card-backups stat-card-danger">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Damaged Backups</span>
+                        <span class="stat-card-icon" aria-hidden="true">❌</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="backups.damaged">—</div>
+                    <div class="stat-card-meta">Checksum verification failed</div>
+                </div>
+
+                <div class="stat-card stat-card-backups stat-card-warning">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Missing Backups</span>
+                        <span class="stat-card-icon" aria-hidden="true">❓</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="backups.missing">—</div>
+                    <div class="stat-card-meta">File absent from storage</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Security Overview -->
+        <div class="admin-section">
+            <h2 class="admin-section-title">
+                <span aria-hidden="true">🔒</span> Security Overview
+            </h2>
+            <div class="stat-grid">
+                <div class="stat-card stat-card-security">
+                    <div class="stat-card-header">
+                        <span class="stat-card-label">Recent Failed Logins</span>
+                        <span class="stat-card-icon" aria-hidden="true">⚠️</span>
+                    </div>
+                    <div class="stat-card-value" data-stat="security.recent_failed_logins">—</div>
+                    <div class="stat-card-meta">Logged authentication failures</div>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
+
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
 {% endblock %}

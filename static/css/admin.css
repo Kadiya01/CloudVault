@@ -1,0 +1,597 @@
+/* CloudVault Admin Console stylesheet (Stage 7).
+   Isolated styles for administration dashboard, user directory, user detail views,
+   and administrative account management (status, role, quota).
+   Plain CSS only; no frameworks.
+*/
+
+/* Admin Header & Navigation Sub-bar */
+.admin-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--cv-border);
+}
+
+.admin-header-row h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.admin-subnav {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--cv-border);
+    padding-bottom: 0.75rem;
+}
+
+.admin-subnav-link {
+    color: var(--cv-muted);
+    font-weight: 500;
+    padding: 0.4rem 0.85rem;
+    border-radius: var(--cv-radius);
+    transition: background 0.15s ease, color 0.15s ease;
+    text-decoration: none;
+}
+
+.admin-subnav-link:hover {
+    color: var(--cv-text);
+    background: var(--cv-surface-alt);
+    text-decoration: none;
+}
+
+.admin-subnav-link.active,
+.admin-subnav-link[aria-current="page"] {
+    color: var(--cv-accent);
+    background: rgba(56, 189, 248, 0.1);
+    font-weight: 600;
+}
+
+/* Stat Grid & Sections */
+.admin-section {
+    margin-bottom: 2rem;
+}
+
+.admin-section-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0 0 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--cv-text);
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+    gap: 1rem;
+}
+
+.stat-card {
+    background: var(--cv-surface);
+    border: 1px solid var(--cv-border);
+    border-radius: var(--cv-radius);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.stat-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.stat-card-label {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cv-muted);
+    font-weight: 600;
+}
+
+.stat-card-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+    opacity: 0.85;
+}
+
+.stat-card-value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--cv-text);
+    margin-bottom: 0.35rem;
+    word-break: break-all;
+}
+
+.stat-card-meta {
+    font-size: 0.8rem;
+    color: var(--cv-muted);
+}
+
+/* Accent Card Highlight Borders */
+.stat-card-users {
+    border-top: 3px solid #38bdf8;
+}
+
+.stat-card-files {
+    border-top: 3px solid #818cf8;
+}
+
+.stat-card-shares {
+    border-top: 3px solid #34d399;
+}
+
+.stat-card-backups {
+    border-top: 3px solid #fbbf24;
+}
+
+.stat-card-security {
+    border-top: 3px solid #f87171;
+}
+
+.stat-card-warning {
+    border-color: rgba(251, 191, 36, 0.5);
+    background: rgba(251, 191, 36, 0.04);
+}
+
+.stat-card-warning .stat-card-value {
+    color: var(--cv-warning);
+}
+
+.stat-card-danger {
+    border-color: rgba(248, 113, 113, 0.5);
+    background: rgba(248, 113, 113, 0.04);
+}
+
+.stat-card-danger .stat-card-value {
+    color: var(--cv-error);
+}
+
+.stat-card-success {
+    border-color: rgba(34, 197, 94, 0.5);
+    background: rgba(34, 197, 94, 0.04);
+}
+
+.stat-card-success .stat-card-value {
+    color: var(--cv-success);
+}
+
+/* Search, Filter Toolbar */
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+    background: var(--cv-surface);
+    border: 1px solid var(--cv-border);
+    border-radius: var(--cv-radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.admin-toolbar .toolbar-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.admin-toolbar .toolbar-search {
+    flex: 1 1 16rem;
+}
+
+.admin-toolbar .toolbar-filter {
+    flex: 0 1 11rem;
+}
+
+.admin-toolbar label {
+    font-size: 0.8rem;
+    color: var(--cv-muted);
+    font-weight: 500;
+}
+
+.admin-toolbar input,
+.admin-toolbar select {
+    background: var(--cv-bg);
+    border: 1px solid var(--cv-border);
+    border-radius: 6px;
+    padding: 0.45rem 0.65rem;
+    color: var(--cv-text);
+    font-size: 0.9rem;
+    font-family: inherit;
+}
+
+.admin-toolbar input:focus,
+.admin-toolbar select:focus {
+    outline: none;
+    border-color: var(--cv-accent);
+}
+
+.admin-toolbar-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-end;
+}
+
+/* Status Badges */
+.badge-status {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    line-height: 1.2;
+}
+
+.badge-active {
+    background: rgba(34, 197, 94, 0.15);
+    color: var(--cv-success);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.badge-disabled {
+    background: rgba(248, 113, 113, 0.15);
+    color: var(--cv-error);
+    border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+.badge-role-admin {
+    background: rgba(168, 85, 247, 0.15);
+    color: #c084fc;
+    border: 1px solid rgba(168, 85, 247, 0.3);
+}
+
+.badge-role-user {
+    background: rgba(148, 163, 184, 0.15);
+    color: var(--cv-muted);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+/* Pagination Component */
+.admin-pagination-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--cv-border);
+    font-size: 0.88rem;
+    color: var(--cv-muted);
+}
+
+.admin-pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.admin-pagination-controls button {
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    border-radius: 6px;
+    background: var(--cv-surface);
+    border: 1px solid var(--cv-border);
+    color: var(--cv-text);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.admin-pagination-controls button:hover:not(:disabled) {
+    background: var(--cv-surface-alt);
+    border-color: var(--cv-accent);
+}
+
+.admin-pagination-controls button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.admin-pagination-controls .active-page {
+    background: var(--cv-accent);
+    color: #0f172a;
+    font-weight: 700;
+    border-color: var(--cv-accent);
+}
+
+/* User Detail Visual Storage Bar */
+.user-storage-bar-wrap {
+    margin: 0.5rem 0 1rem;
+}
+
+.user-storage-progress {
+    height: 8px;
+    background: var(--cv-border);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+.user-storage-fill {
+    height: 100%;
+    background: var(--cv-accent);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.user-storage-fill.fill-warn {
+    background: var(--cv-warning);
+}
+
+.user-storage-fill.fill-danger {
+    background: var(--cv-error);
+}
+
+.user-storage-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    color: var(--cv-muted);
+    margin-top: 0.35rem;
+}
+
+/* Detail Card Box */
+.detail-card {
+    background: var(--cv-surface);
+    border: 1px solid var(--cv-border);
+    border-radius: var(--cv-radius);
+    padding: 1.5rem;
+    max-width: 48rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.detail-card h2 {
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+    font-size: 1.25rem;
+}
+
+/* Loading, Error and Empty states */
+.admin-loading {
+    text-align: center;
+    padding: 3.5rem 1rem;
+    color: var(--cv-muted);
+}
+
+.admin-spinner {
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0 auto 1rem;
+    border: 3px solid rgba(226, 232, 240, 0.15);
+    border-top-color: var(--cv-accent);
+    border-radius: 50%;
+    animation: admin-spin 0.8s linear infinite;
+}
+
+@keyframes admin-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.admin-error-panel {
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid rgba(248, 113, 113, 0.25);
+    border-radius: var(--cv-radius);
+    padding: 2rem;
+    text-align: center;
+    margin: 1.5rem 0;
+}
+
+.admin-error-panel h3 {
+    margin-top: 0;
+    color: var(--cv-error);
+}
+
+.admin-empty-state {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: var(--cv-surface);
+    border: 1px dashed var(--cv-border);
+    border-radius: var(--cv-radius);
+    margin: 1.5rem 0;
+}
+
+.admin-empty-icon {
+    font-size: 2.5rem;
+    line-height: 1;
+    margin-bottom: 0.5rem;
+}
+
+/* Notification / Alert banner */
+.admin-alert-banner {
+    padding: 0.75rem 1rem;
+    border-radius: var(--cv-radius);
+    margin-bottom: 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.admin-alert-banner.alert-success {
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.4);
+    color: var(--cv-success);
+}
+
+.admin-alert-banner.alert-error {
+    background: rgba(248, 113, 113, 0.15);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: var(--cv-error);
+}
+
+.admin-alert-banner .alert-close {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 1.1rem;
+    cursor: pointer;
+    padding: 0 0.25rem;
+    line-height: 1;
+}
+
+/* Modal Form Styles */
+.admin-form-group {
+    margin-bottom: 1rem;
+}
+
+.admin-form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    color: var(--cv-text);
+}
+
+.admin-form-group input {
+    width: 100%;
+    background: var(--cv-bg);
+    border: 1px solid var(--cv-border);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    color: var(--cv-text);
+    font-size: 0.9rem;
+    font-family: inherit;
+}
+
+.admin-form-group input:focus {
+    outline: none;
+    border-color: var(--cv-accent);
+}
+
+.admin-form-help {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--cv-muted);
+    margin-top: 0.25rem;
+    line-height: 1.4;
+}
+
+.form-field-error {
+    color: var(--cv-error);
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+    display: none;
+}
+
+.admin-form-alert {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin-bottom: 1rem;
+    font-size: 0.88rem;
+    background: rgba(248, 113, 113, 0.15);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: var(--cv-error);
+    display: none;
+}
+
+/* Action Button Menu / Quick Controls */
+.table-actions-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+
+.table-actions-cell .btn {
+    white-space: nowrap;
+}
+
+/* User Detail Control Panels */
+.detail-management-panel {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--cv-border);
+}
+
+.detail-management-panel h3 {
+    font-size: 1.05rem;
+    margin: 0 0 1rem;
+    color: var(--cv-text);
+}
+
+.management-control-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.management-control-card {
+    background: var(--cv-surface-alt);
+    border: 1px solid var(--cv-border);
+    border-radius: var(--cv-radius);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.management-control-card .control-card-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--cv-muted);
+    margin-bottom: 0.5rem;
+}
+
+.management-control-card .control-card-desc {
+    font-size: 0.82rem;
+    color: var(--cv-text);
+    margin-bottom: 0.85rem;
+    line-height: 1.4;
+}
+
+.management-control-card .control-card-action {
+    margin-top: auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .stat-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .admin-toolbar .toolbar-search,
+    .admin-toolbar .toolbar-filter {
+        flex: 1 1 auto;
+    }
+
+    .admin-header-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .admin-pagination-container {
+        flex-direction: column;
+        align-items: center;
+    }
+}

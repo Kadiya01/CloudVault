@@ -25,6 +25,9 @@ def app(tmp_path):
             "SCHEMA_PATH": str(database.DEFAULT_SCHEMA_PATH),
             "BASE_DIR": tmp_path,
             "INSTANCE_DIR": tmp_path / "instance",
+            "STORAGE_DIR": str(tmp_path / "storage"),
+            "BACKUP_DIR": str(tmp_path / "backup"),
+            "TEMPORARY_UPLOADS_DIR": str(tmp_path / "temporary_uploads"),
             "SESSION_COOKIE_SECURE": False,
         }
     )

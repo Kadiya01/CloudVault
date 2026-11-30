@@ -240,6 +240,10 @@ def restore_deleted_file(file_id):
     row = _owned_deleted_file(connection, file_id, user_id)
     if row is None:
         return jsonify(error="Deleted file not found."), 404
+    if _expired(row["deleted_at"]):
+        return jsonify(
+            error="The 30-day retention period has expired; this file can no longer be restored."
+        ), 410
     try:
         path = _storage_path(row)
     except ValueError:

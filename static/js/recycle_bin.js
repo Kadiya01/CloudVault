@@ -75,19 +75,23 @@
         }
     }
 
-    function computeRetentionInfo(deletedAtIso) {
-        if (!deletedAtIso) return { days: 30, text: "30 days left", isExpired: false };
+    function computeRetentionInfo(expiresAtIso, serverExpired) {
+        // The server is authoritative for retention eligibility.
+        if (serverExpired) {
+            return { days: 0, text: "Expired (> 30 days)", isExpired: true };
+        }
+        if (!expiresAtIso) return { days: 30, text: "30 days left", isExpired: false };
         try {
-            var deletedDate = new Date(deletedAtIso);
-            if (isNaN(deletedDate.getTime())) return { days: 30, text: "30 days left", isExpired: false };
-
-            // 30 days retention policy: retention deadline is deleted_at + 30 days
-            var expireDate = new Date(deletedDate.getTime() + (30 * 24 * 60 * 60 * 1000));
-            var now = new Date();
-            var diffMs = expireDate.getTime() - now.getTime();
+            var expireDate = new Date(expiresAtIso);
+            if (isNaN(expireDate.getTime())) {
+                return { days: 30, text: "30 days left", isExpired: false };
+            }
+            var diffMs = expireDate.getTime() - Date.now();
 
             if (diffMs <= 0) {
-                return { days: 0, text: "Expired (> 30 days)", isExpired: true };
+                // A client clock ahead of the server must not override the
+                // server's decision to keep the file restorable.
+                return { days: 0, text: "Less than 1 hr left", isExpired: false };
             }
             var days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
             var hours = Math.ceil(diffMs / (1000 * 60 * 60));
@@ -206,8 +210,10 @@
         files.forEach(function (file) {
             var tr = document.createElement("tr");
 
-            // This countdown is informational only. The server decides purge eligibility.
-            var retention = computeRetentionInfo(file.deleted_at);
+            // This countdown is informational only. The server decides both
+            // purge and restore eligibility.
+            var serverExpired = file.is_expired === true;
+            var retention = computeRetentionInfo(file.expires_at, serverExpired);
 
             // Filename
             var tdName = document.createElement("td");
@@ -252,7 +258,14 @@
             restoreBtn.type = "button";
             restoreBtn.className = "btn btn-secondary btn-sm";
             restoreBtn.textContent = "Restore";
-            restoreBtn.setAttribute("aria-label", "Restore " + (file.original_filename || "file"));
+            var restoreLabel = "Restore " + (file.original_filename || "file");
+            if (serverExpired) {
+                restoreBtn.disabled = true;
+                restoreBtn.title =
+                    "The 30-day retention period has expired; this file can no longer be restored.";
+                restoreLabel += " (retention period expired)";
+            }
+            restoreBtn.setAttribute("aria-label", restoreLabel);
             restoreBtn.addEventListener("click", function () {
                 promptRestore(file);
             });

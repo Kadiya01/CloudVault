@@ -66,6 +66,8 @@ def _share_state(row):
         return "expired"
     if row["file_status"] != "active" or row["share_owner_id"] != row["file_owner_id"]:
         return "not_found"
+    if not _file_object_available(row):
+        return "not_found"
     return None
 
 
@@ -92,6 +94,14 @@ def _stored_path(row):
     if owner_dir.parent != root or path.parent != owner_dir:
         raise ValueError("Stored file path escaped the storage directory.")
     return path
+
+
+def _file_object_available(row):
+    try:
+        path = _stored_path(row)
+    except ValueError:
+        return False
+    return path.is_file()
 
 
 @bp.get("/shares")
@@ -122,7 +132,8 @@ def list_shares():
     connection = database.get_db()
     rows = connection.execute(
         "SELECT s.id, s.file_id, s.token, s.expires_at, s.revoked, s.created_at, "
-        "f.original_filename, f.status AS file_status "
+        "s.user_id AS share_owner_id, f.original_filename, f.stored_filename, "
+        "f.status AS file_status, f.user_id AS file_owner_id "
         "FROM shares s JOIN files f ON f.id = s.file_id "
         "WHERE s.user_id = ? ORDER BY s.created_at DESC, s.id DESC",
         (g.user["id"],),
@@ -131,6 +142,11 @@ def list_shares():
     result = []
     for row in rows:
         expiry = _iso_utc(row["expires_at"])
+        unavailable = (
+            row["file_status"] != "active"
+            or row["share_owner_id"] != row["file_owner_id"]
+            or not _file_object_available(row)
+        )
         result.append({
             "id": row["id"],
             "file_id": row["file_id"],
@@ -138,8 +154,9 @@ def list_shares():
             "original_filename": row["original_filename"],
             "expires_at": row["expires_at"],
             "created_at": row["created_at"],
-            "revoked": bool(row["revoked"]) or row["file_status"] != "active",
+            "revoked": bool(row["revoked"]),
             "is_expired": expiry is None or now >= expiry,
+            "is_unavailable": unavailable,
         })
     return jsonify(shares=result)
 
@@ -162,21 +179,30 @@ def create_share():
 
     connection = database.get_db()
     user_id = g.user["id"]
-    file_row = connection.execute(
-        "SELECT id FROM files WHERE id = ? AND user_id = ? AND status = 'active'",
-        (file_id, user_id),
-    ).fetchone()
-    if file_row is None:
-        return jsonify(error="Active file not found."), 404
-
-    token = secrets.token_urlsafe(32)
-    created_at = _db_timestamp(now)
-    expires_at = _db_timestamp(expiry)
-    # Database timestamps have millisecond precision. Reject an expiry that
-    # becomes equal to creation time after normalisation.
-    if expires_at <= created_at:
-        return jsonify(error="Expiration must be later than the current time."), 400
     try:
+        # Lock and revalidate the file under the write transaction so a
+        # concurrent soft deletion cannot leave a share for an inactive file.
+        connection.execute("BEGIN IMMEDIATE")
+        now = datetime.now(timezone.utc)
+        if expiry <= now:
+            connection.rollback()
+            return jsonify(error="Expiration must be later than the current time."), 400
+        file_row = connection.execute(
+            "SELECT id FROM files WHERE id = ? AND user_id = ? AND status = 'active'",
+            (file_id, user_id),
+        ).fetchone()
+        if file_row is None:
+            connection.rollback()
+            return jsonify(error="Active file not found."), 404
+
+        token = secrets.token_urlsafe(32)
+        created_at = _db_timestamp(now)
+        expires_at = _db_timestamp(expiry)
+        # Database timestamps have millisecond precision. Reject an expiry that
+        # becomes equal to creation time after normalisation.
+        if expires_at <= created_at:
+            connection.rollback()
+            return jsonify(error="Expiration must be later than the current time."), 400
         cursor = connection.execute(
             "INSERT INTO shares (file_id, user_id, token, expires_at, created_at) "
             "VALUES (?, ?, ?, ?, ?)",
@@ -214,19 +240,26 @@ def create_share():
 def revoke_share(share_id):
     connection = database.get_db()
     user_id = g.user["id"]
-    row = connection.execute(
-        "SELECT id, revoked FROM shares WHERE id = ? AND user_id = ?",
-        (share_id, user_id),
-    ).fetchone()
-    if row is None:
-        return jsonify(error="Share link not found."), 404
-    if row["revoked"]:
-        return jsonify(success=True, message="Share link is already revoked.")
     try:
-        connection.execute(
-            "UPDATE shares SET revoked = 1 WHERE id = ? AND user_id = ?",
+        connection.execute("BEGIN IMMEDIATE")
+        row = connection.execute(
+            "SELECT id, revoked FROM shares WHERE id = ? AND user_id = ?",
+            (share_id, user_id),
+        ).fetchone()
+        if row is None:
+            connection.rollback()
+            return jsonify(error="Share link not found."), 404
+        if row["revoked"]:
+            connection.rollback()
+            return jsonify(success=True, message="Share link is already revoked.")
+        cursor = connection.execute(
+            "UPDATE shares SET revoked = 1 "
+            "WHERE id = ? AND user_id = ? AND revoked = 0",
             (share_id, user_id),
         )
+        if cursor.rowcount != 1:
+            connection.rollback()
+            return jsonify(success=True, message="Share link is already revoked.")
         connection.execute(
             "INSERT INTO activity_logs "
             "(user_id, action, entity_type, entity_id, details, ip_address) "

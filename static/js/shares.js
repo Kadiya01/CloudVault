@@ -73,6 +73,9 @@
                 return { key: "expired", label: "Expired", badgeClass: "status-warning" };
             }
         } catch (e) {}
+        if (share.is_unavailable) {
+            return { key: "unavailable", label: "Unavailable", badgeClass: "status-neutral" };
+        }
         return { key: "active", label: "Active", badgeClass: "status-success" };
     }
 
@@ -404,6 +407,7 @@
                 if (submitBtn) submitBtn.disabled = false;
                 setStatus("Share link created successfully!", "success");
                 form.reset();
+                if (customExpiryInput) customExpiryInput.required = false;
                 if (customExpiryWrap) customExpiryWrap.style.display = "none";
                 loadShares();
             })
