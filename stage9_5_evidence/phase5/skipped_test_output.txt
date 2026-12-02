@@ -1,0 +1,4 @@
+﻿s                                                                        [100%]
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_stage8_shares.py:403: Symbolic links are not supported in this environment
+1 skipped in 1.14s

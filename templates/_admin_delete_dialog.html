@@ -1,0 +1,89 @@
+<!-- Permanent Account Deletion Modal Dialog (Stage 9 FR9) -->
+<dialog id="admin-delete-user-dialog" class="cv-dialog" aria-labelledby="delete-user-dialog-title" style="max-width: 36rem;">
+    <div class="cv-dialog-content">
+        <div class="admin-header-row" style="margin-bottom: 1rem; padding-bottom: 0.5rem;">
+            <div>
+                <h3 id="delete-user-dialog-title" style="margin: 0;">Permanent Account Deletion</h3>
+                <span class="muted" data-delete-dialog-subtitle>Target account: —</span>
+            </div>
+            <button type="button" class="link-button" data-dialog-close aria-label="Close dialog" style="font-size: 1.25rem;">✕</button>
+        </div>
+
+        <div class="delete-danger-banner" role="alert">
+            Warning: Deleting this account is permanent and cannot be undone.
+        </div>
+
+        <div class="admin-form-alert" data-delete-error-alert role="alert" style="display: none;"></div>
+
+        <!-- Step 1: Impact Summary, Data List, Backup Limitations & Typed Confirmation -->
+        <div data-delete-step-1>
+            <div class="delete-impact-box">
+                <h4>Account &amp; Storage Impact</h4>
+                <dl class="detail-list" style="margin: 0.4rem 0 0;">
+                    <dt>Target Username</dt>
+                    <dd><strong data-delete-target-username>—</strong></dd>
+                    <dt>Email Address</dt>
+                    <dd data-delete-target-email>—</dd>
+                    <dt>Role</dt>
+                    <dd data-delete-target-role>—</dd>
+                    <dt>Current Used Storage</dt>
+                    <dd data-delete-target-used>—</dd>
+                </dl>
+                <p class="muted" style="margin: 0.65rem 0 0; font-size: 0.82rem;">
+                    Exact item counts (files, versions, folders, tags, shares and upload sessions) are calculated and reported by the server when deletion executes.
+                </p>
+            </div>
+
+            <div class="delete-impact-box">
+                <h4>Data That Will Be Permanently Removed</h4>
+                <ul class="delete-impact-list">
+                    <li>User account profile, credentials and sign-in access</li>
+                    <li>All active and recycle-bin files and stored file objects</li>
+                    <li>All CloudVault file backup versions (<code>file_versions</code>) and version backups</li>
+                    <li>All folders, tags and file-tag assignments</li>
+                    <li>All active, expired and revoked public share links</li>
+                    <li>All resumable upload sessions and temporary chunk directories</li>
+                </ul>
+            </div>
+
+            <div class="delete-backup-note">
+                <strong>Backup-Retention &amp; Audit Limitations:</strong>
+                This is an application-level delete. It does not erase host-level backups, database snapshots, filesystem snapshots, server logs or copies held outside CloudVault. Existing audit history rows (<code>activity_logs</code> and <code>login_attempts</code>) remain retained with the deleted user reference cleared (<code>NULL</code>), and this deletion event is recorded in the audit log.
+            </div>
+
+            <div class="admin-form-group" style="margin-top: 1rem;">
+                <label for="delete-confirm-username-input">
+                    Type <strong data-delete-expected-username>username</strong> to continue <span class="required" aria-hidden="true">*</span>
+                </label>
+                <input type="text" id="delete-confirm-username-input" autocomplete="off"
+                       placeholder="Enter exact username" data-delete-username-input>
+                <span class="form-field-error" data-delete-username-error></span>
+            </div>
+
+            <div class="button-row dialog-actions">
+                <button type="button" class="btn btn-secondary" data-dialog-close>Cancel</button>
+                <button type="button" class="btn btn-danger" data-delete-continue-btn>Continue to Final Confirmation</button>
+            </div>
+        </div>
+
+        <!-- Step 2: Final Confirmation -->
+        <div data-delete-step-2 style="display: none;">
+            <p style="margin-top: 0;">
+                You have confirmed the target username <strong data-delete-step2-username>—</strong>.
+                Review and complete this final confirmation to permanently delete the account and all listed CloudVault data.
+            </p>
+
+            <label class="delete-confirm-checkbox-label">
+                <input type="checkbox" data-delete-final-check>
+                <span>I understand that this deletion is irreversible, removes all files, versions and shares owned by this account, and does not erase external host backups or snapshots.</span>
+            </label>
+            <span class="form-field-error" data-delete-final-error></span>
+
+            <div class="button-row dialog-actions" style="margin-top: 1.25rem;">
+                <button type="button" class="btn btn-secondary" data-delete-back-btn>Back</button>
+                <button type="button" class="btn btn-secondary" data-dialog-close>Cancel</button>
+                <button type="button" class="btn btn-danger" data-delete-submit-btn>Permanently Delete Account</button>
+            </div>
+        </div>
+    </div>
+</dialog>

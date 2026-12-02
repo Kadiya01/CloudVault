@@ -74,6 +74,55 @@
         return csrfMeta ? csrfMeta.getAttribute("content") : "";
     }
 
+    var DELETE_NOTICE_KEY = "cloudvault:adminDeleteNotice";
+
+    function getCurrentAdminId(rootEl) {
+        if (!rootEl) return null;
+        var raw = rootEl.getAttribute("data-current-admin-id");
+        if (!raw || isNaN(Number(raw))) return null;
+        return Number(raw);
+    }
+
+    function showAlertBanner(bannerEl, textEl, message, variant) {
+        if (!bannerEl || !textEl) return;
+        bannerEl.className = "admin-alert-banner alert-" + (variant || "success");
+        textEl.textContent = message;
+        bannerEl.style.display = "flex";
+        try {
+            bannerEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        } catch (e) {}
+    }
+
+    function formatDeletionOutcome(body, fallbackUsername) {
+        var deletedUser = (body && body.deleted_user) || {};
+        var uname = deletedUser.username || fallbackUsername || "User";
+        var s = body && body.summary;
+        var summaryParts = [];
+        if (s && typeof s === "object") {
+            summaryParts.push((s.files || 0) + " file(s)");
+            summaryParts.push((s.file_versions || 0) + " version(s)");
+            summaryParts.push((s.folders || 0) + " folder(s)");
+            summaryParts.push((s.tags || 0) + " tag(s)");
+            summaryParts.push((s.shares || 0) + " share(s)");
+            summaryParts.push((s.upload_sessions || 0) + " upload session(s)");
+        }
+        var summaryText = summaryParts.length ? (" Removed: " + summaryParts.join(", ") + ".") : "";
+        var cleanupComplete = !(body && (body.cleanup_complete === false || (body.cleanup_failures && body.cleanup_failures > 0)));
+        if (!cleanupComplete) {
+            var failures = (body && body.cleanup_failures) || 1;
+            return {
+                variant: "warning",
+                message: (body.message || ("Account '" + uname + "' deleted from database, but physical cleanup failed.")) +
+                    " Cleanup failures: " + failures +
+                    ". Operator manual cleanup of remaining .deleting-* directories is required." + summaryText
+            };
+        }
+        return {
+            variant: "success",
+            message: "Account '" + uname + "' was permanently deleted." + summaryText
+        };
+    }
+
     // =========================================================================
     // Generic Confirmation Dialog & Action Controller (Status & Role)
     // =========================================================================
@@ -150,18 +199,22 @@
 
             isExecutingAction = true;
             confirmExecuteBtn.disabled = true;
-            confirmExecuteBtn.textContent = "Updating...";
+            confirmExecuteBtn.textContent = act.executingText || "Updating...";
             if (confirmErrorAlert) confirmErrorAlert.style.display = "none";
 
-            fetch("/api/admin/users/" + encodeURIComponent(act.userId), {
-                method: "PATCH",
+            var requestOptions = {
+                method: act.method || "PATCH",
                 headers: {
-                    "Content-Type": "application/json",
                     "Accept": "application/json",
                     "X-CSRF-Token": getCsrfToken()
-                },
-                body: JSON.stringify(act.payload)
-            })
+                }
+            };
+            if (act.payload) {
+                requestOptions.headers["Content-Type"] = "application/json";
+                requestOptions.body = JSON.stringify(act.payload);
+            }
+
+            fetch("/api/admin/users/" + encodeURIComponent(act.userId), requestOptions)
             .then(function (res) {
                 return res.json().then(function (body) {
                     return { status: res.status, ok: res.ok, body: body };
@@ -183,8 +236,12 @@
                 }
 
                 // Success
-                var updatedUser = response.body && response.body.data && response.body.data.user;
                 closeConfirmModal();
+                if (act.redirectOnSuccess) {
+                    window.location.href = act.redirectOnSuccess;
+                    return;
+                }
+                var updatedUser = response.body && response.body.data && response.body.data.user;
                 if (typeof act.onSuccess === "function") {
                     act.onSuccess(updatedUser);
                 }
@@ -361,6 +418,202 @@
     }
 
     // =========================================================================
+    // Permanent Account Deletion Modal Controller (Stage 9 FR9)
+    // =========================================================================
+    var deleteDialog = document.getElementById("admin-delete-user-dialog");
+    var deleteSubtitle = deleteDialog ? deleteDialog.querySelector("[data-delete-dialog-subtitle]") : null;
+    var deleteErrorAlert = deleteDialog ? deleteDialog.querySelector("[data-delete-error-alert]") : null;
+    var deleteStep1 = deleteDialog ? deleteDialog.querySelector("[data-delete-step-1]") : null;
+    var deleteStep2 = deleteDialog ? deleteDialog.querySelector("[data-delete-step-2]") : null;
+    var deleteTargetUsername = deleteDialog ? deleteDialog.querySelector("[data-delete-target-username]") : null;
+    var deleteTargetEmail = deleteDialog ? deleteDialog.querySelector("[data-delete-target-email]") : null;
+    var deleteTargetRole = deleteDialog ? deleteDialog.querySelector("[data-delete-target-role]") : null;
+    var deleteTargetUsed = deleteDialog ? deleteDialog.querySelector("[data-delete-target-used]") : null;
+    var deleteExpectedUsername = deleteDialog ? deleteDialog.querySelector("[data-delete-expected-username]") : null;
+    var deleteStep2Username = deleteDialog ? deleteDialog.querySelector("[data-delete-step2-username]") : null;
+    var deleteUsernameInput = deleteDialog ? deleteDialog.querySelector("[data-delete-username-input]") : null;
+    var deleteUsernameError = deleteDialog ? deleteDialog.querySelector("[data-delete-username-error]") : null;
+    var deleteContinueBtn = deleteDialog ? deleteDialog.querySelector("[data-delete-continue-btn]") : null;
+    var deleteFinalCheck = deleteDialog ? deleteDialog.querySelector("[data-delete-final-check]") : null;
+    var deleteFinalError = deleteDialog ? deleteDialog.querySelector("[data-delete-final-error]") : null;
+    var deleteBackBtn = deleteDialog ? deleteDialog.querySelector("[data-delete-back-btn]") : null;
+    var deleteSubmitBtn = deleteDialog ? deleteDialog.querySelector("[data-delete-submit-btn]") : null;
+
+    var pendingDeleteContext = null;
+    var isDeletingAccount = false;
+
+    function setDeleteBusy(busy) {
+        isDeletingAccount = busy;
+        if (deleteSubmitBtn) {
+            deleteSubmitBtn.disabled = busy;
+            deleteSubmitBtn.textContent = busy ? "Deleting..." : "Permanently Delete Account";
+        }
+        if (deleteBackBtn) deleteBackBtn.disabled = busy;
+        if (deleteDialog) {
+            deleteDialog.querySelectorAll("[data-dialog-close]").forEach(function (btn) {
+                btn.disabled = busy;
+            });
+        }
+    }
+
+    function showDeleteStep(stepNumber) {
+        if (deleteStep1) deleteStep1.style.display = stepNumber === 1 ? "block" : "none";
+        if (deleteStep2) deleteStep2.style.display = stepNumber === 2 ? "block" : "none";
+    }
+
+    function openDeleteModal(user, onCompleted) {
+        if (!deleteDialog || !user) return;
+        pendingDeleteContext = { user: user, onCompleted: onCompleted };
+        setDeleteBusy(false);
+
+        if (deleteSubtitle) deleteSubtitle.textContent = "Target account: " + (user.username || ("#" + user.id));
+        if (deleteTargetUsername) deleteTargetUsername.textContent = user.username || "—";
+        if (deleteTargetEmail) deleteTargetEmail.textContent = user.email || "—";
+        if (deleteTargetRole) deleteTargetRole.textContent = user.role === "admin" ? "Administrator" : "Standard User";
+        if (deleteTargetUsed) deleteTargetUsed.textContent = formatBytes(user.used_bytes || 0);
+        if (deleteExpectedUsername) deleteExpectedUsername.textContent = user.username || "";
+        if (deleteStep2Username) deleteStep2Username.textContent = user.username || "";
+
+        if (deleteUsernameInput) deleteUsernameInput.value = "";
+        if (deleteFinalCheck) deleteFinalCheck.checked = false;
+
+        [deleteErrorAlert, deleteUsernameError, deleteFinalError].forEach(function (el) {
+            if (el) {
+                el.style.display = "none";
+                el.textContent = "";
+            }
+        });
+
+        showDeleteStep(1);
+
+        if (typeof deleteDialog.showModal === "function") {
+            deleteDialog.showModal();
+        } else {
+            deleteDialog.setAttribute("open", "true");
+        }
+        if (deleteUsernameInput) deleteUsernameInput.focus();
+    }
+
+    function closeDeleteModal() {
+        if (isDeletingAccount) return;
+        pendingDeleteContext = null;
+        if (!deleteDialog) return;
+        if (typeof deleteDialog.close === "function") {
+            deleteDialog.close();
+        } else {
+            deleteDialog.removeAttribute("open");
+        }
+    }
+
+    if (deleteDialog) {
+        deleteDialog.querySelectorAll("[data-dialog-close]").forEach(function (btn) {
+            btn.addEventListener("click", closeDeleteModal);
+        });
+        deleteDialog.addEventListener("cancel", function (e) {
+            if (isDeletingAccount) {
+                e.preventDefault();
+            } else {
+                pendingDeleteContext = null;
+            }
+        });
+    }
+
+    if (deleteContinueBtn) {
+        deleteContinueBtn.addEventListener("click", function () {
+            if (!pendingDeleteContext || isDeletingAccount) return;
+            if (deleteErrorAlert) deleteErrorAlert.style.display = "none";
+            if (deleteUsernameError) {
+                deleteUsernameError.style.display = "none";
+                deleteUsernameError.textContent = "";
+            }
+            var typed = deleteUsernameInput ? deleteUsernameInput.value.trim() : "";
+            var expected = pendingDeleteContext.user.username || "";
+            if (!typed || typed !== expected) {
+                if (deleteUsernameError) {
+                    deleteUsernameError.textContent = "Please type '" + expected + "' exactly to continue.";
+                    deleteUsernameError.style.display = "block";
+                }
+                if (deleteUsernameInput) deleteUsernameInput.focus();
+                return;
+            }
+            showDeleteStep(2);
+            if (deleteFinalCheck) deleteFinalCheck.focus();
+        });
+    }
+
+    if (deleteBackBtn) {
+        deleteBackBtn.addEventListener("click", function () {
+            if (isDeletingAccount) return;
+            if (deleteFinalError) deleteFinalError.style.display = "none";
+            if (deleteErrorAlert) deleteErrorAlert.style.display = "none";
+            showDeleteStep(1);
+            if (deleteUsernameInput) deleteUsernameInput.focus();
+        });
+    }
+
+    if (deleteSubmitBtn) {
+        deleteSubmitBtn.addEventListener("click", function () {
+            if (!pendingDeleteContext || isDeletingAccount) return;
+            if (deleteErrorAlert) deleteErrorAlert.style.display = "none";
+            if (deleteFinalError) {
+                deleteFinalError.style.display = "none";
+                deleteFinalError.textContent = "";
+            }
+
+            if (deleteFinalCheck && !deleteFinalCheck.checked) {
+                if (deleteFinalError) {
+                    deleteFinalError.textContent = "Please check the confirmation box before submitting permanent deletion.";
+                    deleteFinalError.style.display = "block";
+                }
+                deleteFinalCheck.focus();
+                return;
+            }
+
+            var ctx = pendingDeleteContext;
+            setDeleteBusy(true);
+
+            // Never silently retry a destructive deletion.
+            fetch("/api/admin/users/" + encodeURIComponent(ctx.user.id), {
+                method: "DELETE",
+                headers: {
+                    "Accept": "application/json",
+                    "X-CSRF-Token": getCsrfToken()
+                }
+            })
+            .then(function (res) {
+                return res.json().then(function (body) {
+                    return { status: res.status, ok: res.ok, body: body };
+                }).catch(function () {
+                    return { status: res.status, ok: res.ok, body: null };
+                });
+            })
+            .then(function (response) {
+                setDeleteBusy(false);
+                if (!response.ok || !response.body || response.body.success !== true) {
+                    var errMsg = (response.body && response.body.error) || handleApiAuthError({ status: response.status }, response.body);
+                    if (deleteErrorAlert) {
+                        deleteErrorAlert.textContent = errMsg;
+                        deleteErrorAlert.style.display = "block";
+                    }
+                    return;
+                }
+
+                closeDeleteModal();
+                if (typeof ctx.onCompleted === "function") {
+                    ctx.onCompleted(response.body, ctx.user);
+                }
+            })
+            .catch(function (err) {
+                setDeleteBusy(false);
+                if (deleteErrorAlert) {
+                    deleteErrorAlert.textContent = err.message || "Network error. Could not connect to the administration server.";
+                    deleteErrorAlert.style.display = "block";
+                }
+            });
+        });
+    }
+
+    // =========================================================================
     // 1. Admin Overview Controller
     // =========================================================================
     var overviewPage = document.querySelector("[data-admin-overview-page]");
@@ -490,7 +743,11 @@
         var dialogToggleRoleBtn = detailDialog ? detailDialog.querySelector("[data-dialog-toggle-role-btn]") : null;
         var dialogRoleDesc = detailDialog ? detailDialog.querySelector("[data-dialog-role-desc]") : null;
         var dialogEditQuotaBtn = detailDialog ? detailDialog.querySelector("[data-dialog-edit-quota-btn]") : null;
+        var dialogDeleteCard = detailDialog ? detailDialog.querySelector("[data-dialog-delete-card]") : null;
+        var dialogDeleteBtn = detailDialog ? detailDialog.querySelector("[data-dialog-delete-btn]") : null;
+        var dialogFullpageLink = detailDialog ? detailDialog.querySelector("[data-dialog-fullpage-link]") : null;
 
+        var currentAdminId = getCurrentAdminId(usersPage);
         var activeUserDetailRequestId = 0;
         var activeDetailedUser = null;
 
@@ -501,14 +758,20 @@
         var currentPage = 1;
         var perPage = 20;
 
-        function showSuccessBanner(message) {
-            if (!successBanner || !successText) return;
-            successText.textContent = message;
-            successBanner.style.display = "flex";
-            try {
-                successBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            } catch (e) {}
+        function showSuccessBanner(message, variant) {
+            showAlertBanner(successBanner, successText, message, variant || "success");
         }
+
+        try {
+            var storedNotice = window.sessionStorage.getItem(DELETE_NOTICE_KEY);
+            if (storedNotice) {
+                window.sessionStorage.removeItem(DELETE_NOTICE_KEY);
+                var parsedNotice = JSON.parse(storedNotice);
+                if (parsedNotice && parsedNotice.message) {
+                    showSuccessBanner(parsedNotice.message, parsedNotice.variant || "success");
+                }
+            }
+        } catch (e) {}
 
         if (alertCloseBtn) {
             alertCloseBtn.addEventListener("click", function () {
@@ -911,6 +1174,18 @@
                     ? "Currently an administrator with full permissions."
                     : "Currently a standard user account.";
             }
+
+            if (dialogFullpageLink) {
+                dialogFullpageLink.href = "/admin/users/" + encodeURIComponent(user.id);
+            }
+
+            var isSelf = currentAdminId !== null && Number(user.id) === currentAdminId;
+            if (dialogDeleteCard) {
+                dialogDeleteCard.style.display = isSelf ? "none" : "flex";
+            }
+            if (dialogDeleteBtn) {
+                dialogDeleteBtn.disabled = isSelf;
+            }
         }
 
         // Attach modal action triggers
@@ -952,6 +1227,26 @@
                         dialogSuccessText.textContent = "Storage quota successfully updated.";
                         dialogSuccess.style.display = "flex";
                     }
+                });
+            });
+        }
+
+        if (dialogDeleteBtn) {
+            dialogDeleteBtn.addEventListener("click", function () {
+                if (!activeDetailedUser) return;
+                if (currentAdminId !== null && Number(activeDetailedUser.id) === currentAdminId) return;
+                openDeleteModal(activeDetailedUser, function (body, targetUser) {
+                    if (detailDialog) {
+                        if (typeof detailDialog.close === "function") {
+                            detailDialog.close();
+                        } else {
+                            detailDialog.removeAttribute("open");
+                        }
+                    }
+                    activeDetailedUser = null;
+                    var outcome = formatDeletionOutcome(body, targetUser && targetUser.username);
+                    showSuccessBanner(outcome.message, outcome.variant);
+                    loadUsers(1);
                 });
             });
         }
@@ -1239,16 +1534,14 @@
         var dpToggleRoleBtn = userDetailPage.querySelector("[data-page-toggle-role-btn]");
         var dpRoleDesc = userDetailPage.querySelector("[data-page-role-desc]");
         var dpEditQuotaBtn = userDetailPage.querySelector("[data-page-edit-quota-btn]");
+        var dpDeleteCard = userDetailPage.querySelector("[data-page-delete-card]");
+        var dpDeleteBtn = userDetailPage.querySelector("[data-page-delete-btn]");
 
+        var dpCurrentAdminId = getCurrentAdminId(userDetailPage);
         var currentStandaloneUser = null;
 
-        function showDetailSuccessBanner(message) {
-            if (!dpSuccessBanner || !dpSuccessText) return;
-            dpSuccessText.textContent = message;
-            dpSuccessBanner.style.display = "flex";
-            try {
-                dpSuccessBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            } catch (e) {}
+        function showDetailSuccessBanner(message, variant) {
+            showAlertBanner(dpSuccessBanner, dpSuccessText, message, variant || "success");
         }
 
         if (dpAlertCloseBtn) {
@@ -1368,6 +1661,14 @@
                     ? "Currently an administrator with full permissions."
                     : "Currently a standard user account.";
             }
+
+            var isSelf = dpCurrentAdminId !== null && Number(user.id) === dpCurrentAdminId;
+            if (dpDeleteCard) {
+                dpDeleteCard.style.display = isSelf ? "none" : "flex";
+            }
+            if (dpDeleteBtn) {
+                dpDeleteBtn.disabled = isSelf;
+            }
         }
 
         // Action Handlers for Standalone Page
@@ -1440,6 +1741,20 @@
                     renderStandaloneUserDetail(updatedUser);
                     var quotaDesc = updatedUser.quota_bytes > 0 ? formatBytes(updatedUser.quota_bytes) : "Default";
                     showDetailSuccessBanner("Storage quota for '" + (updatedUser.username || user.username) + "' updated to " + quotaDesc + ".");
+                });
+            });
+        }
+
+        if (dpDeleteBtn) {
+            dpDeleteBtn.addEventListener("click", function () {
+                if (!currentStandaloneUser) return;
+                if (dpCurrentAdminId !== null && Number(currentStandaloneUser.id) === dpCurrentAdminId) return;
+                openDeleteModal(currentStandaloneUser, function (body, targetUser) {
+                    var outcome = formatDeletionOutcome(body, targetUser && targetUser.username);
+                    try {
+                        window.sessionStorage.setItem(DELETE_NOTICE_KEY, JSON.stringify(outcome));
+                    } catch (e) {}
+                    window.location.href = "/admin/users";
                 });
             });
         }

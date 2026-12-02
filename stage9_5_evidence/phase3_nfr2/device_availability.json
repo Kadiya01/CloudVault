@@ -1,0 +1,98 @@
+{
+  "phase": "Stage 9.5 Phase 3",
+  "requirement": "NFR2 physical-device usability",
+  "checked_at": "2026-12-01T21:07:08+01:00",
+  "host": {
+    "name": "DESKTOP-HCNFSPG",
+    "os": "Microsoft Windows 10 Pro",
+    "version": "10.0.19045",
+    "runtime": "Microsoft Windows NT 10.0.19045.0"
+  },
+  "tools": {
+    "adb": {
+      "present": false,
+      "result": "The term 'adb' is not recognized as the name of a cmdlet, function, script file, or operable program."
+    },
+    "idevice_id": {
+      "present": false
+    },
+    "xcrun": {
+      "present": false
+    }
+  },
+  "device_detection": {
+    "phone_like_pnp_devices": [],
+    "usb_devices_present": [
+      "USB Root Hub",
+      "USB Root Hub (USB 3.0)",
+      "Intel(R) 7 Series/C216 Chipset Family USB Enhanced Host Controller - 1E2D",
+      "Intel(R) 7 Series/C216 Chipset Family USB Enhanced Host Controller - 1E26",
+      "Intel(R) USB 3.0 eXtensible Host Controller - 1.0 (Microsoft)",
+      "Generic USB Hub",
+      "USB Composite Device",
+      "USB Composite Device"
+    ],
+    "phone_identified": false,
+    "emulation_used": false
+  },
+  "android": {
+    "physical_device_available": false,
+    "device_model": null,
+    "os_version": null,
+    "chrome_version": null,
+    "classification": "BLOCKED",
+    "reason": "No Android device was connected or detected; no adb tooling is present. Emulation was not substituted."
+  },
+  "ios": {
+    "physical_device_available": false,
+    "device_model": null,
+    "os_version": null,
+    "safari_version": null,
+    "classification": "BLOCKED",
+    "reason": "No iPhone or iPad was connected or detected. Windows has no Safari/iOS test runtime, and no emulation was substituted."
+  },
+  "server_environment": {
+    "checked_url": "http://127.0.0.1:5000/login",
+    "reachable": false,
+    "listening_ports_5000_or_5014": [],
+    "deployment_entrypoint_host": "127.0.0.1",
+    "deployment_entrypoint_note": "app.py calls app.run(debug=True); Flask defaults to localhost binding.",
+    "host_lan_ipv4": "192.168.43.65",
+    "host_interface": "Wi-Fi",
+    "prefix_length": 24,
+    "public_exposure_attempted": false,
+    "security_weakened": false
+  },
+  "workflows": {
+    "login_logout": "NOT VERIFIED",
+    "dashboard_display_navigation": "NOT VERIFIED",
+    "file_upload": "NOT VERIFIED",
+    "file_download": "NOT VERIFIED",
+    "folder_navigation": "NOT VERIFIED",
+    "recycle_bin_and_restore": "NOT VERIFIED",
+    "file_sharing": "NOT VERIFIED",
+    "account_profile_controls": "NOT VERIFIED",
+    "administrative_screens": "NOT VERIFIED"
+  },
+  "usability_inspection": {
+    "performed": false,
+    "reason": "No physical device was available for inspection.",
+    "horizontal_overflow": "NOT VERIFIED",
+    "text_readability": "NOT VERIFIED",
+    "button_input_usability": "NOT VERIFIED",
+    "touch_target_accessibility": "NOT VERIFIED",
+    "navigation_behaviour": "NOT VERIFIED",
+    "form_validation": "NOT VERIFIED",
+    "upload_progress_visibility": "NOT VERIFIED",
+    "download_behaviour": "NOT VERIFIED",
+    "dialog_confirmation_usability": "NOT VERIFIED"
+  },
+  "screenshots": [],
+  "final": {
+    "android": "BLOCKED",
+    "ios": "BLOCKED",
+    "nfr2": "BLOCKED",
+    "nfr2_verified": false,
+    "note": "Physical-device coverage was not completed. Desktop responsive emulation from earlier phases is not physical-device evidence."
+  }
+}

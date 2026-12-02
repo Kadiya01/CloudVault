@@ -14,8 +14,9 @@ from flask import (
     Blueprint, abort, current_app, g, jsonify, render_template, request, send_file
 )
 
-from . import database
+from . import audit, database
 from .auth import login_required
+from .integrity import verify_file
 
 bp = Blueprint("shares", __name__)
 
@@ -50,7 +51,8 @@ def _public_share(connection, token):
         "SELECT s.id AS share_id, s.file_id, s.user_id AS share_owner_id, "
         "s.token, s.expires_at, s.revoked, s.created_at, "
         "f.original_filename, f.size_bytes, f.mime_type, f.stored_filename, "
-        "f.status AS file_status, f.user_id AS file_owner_id "
+        "f.checksum_sha256, f.status AS file_status, "
+        "f.user_id AS file_owner_id "
         "FROM shares s JOIN files f ON f.id = s.file_id WHERE s.token = ?",
         (token,),
     ).fetchone()
@@ -301,6 +303,18 @@ def public_share_page(token):
             file=None,
             token=token,
         ), (410 if state in {"expired", "revoked"} else 404)
+    audit.try_record_activity(
+        database.get_db(),
+        None,
+        "public_share_opened",
+        "share",
+        row["share_id"],
+        {
+            "file_id": row["file_id"],
+            "owner_id": row["share_owner_id"],
+            "filename": row["original_filename"],
+        },
+    )
     return render_template(
         "share_download.html",
         error_state=None,
@@ -324,6 +338,28 @@ def download_shared_file(token):
         abort(404)
     if not path.is_file():
         abort(404)
+    integrity_ok, _ = verify_file(
+        path, row["checksum_sha256"], row["size_bytes"]
+    )
+    if not integrity_ok:
+        current_app.logger.warning(
+            "Public download integrity verification failed for share %s",
+            row["share_id"],
+        )
+        abort(404)
+    audit.try_record_activity(
+        connection,
+        None,
+        "public_share_downloaded",
+        "share",
+        row["share_id"],
+        {
+            "file_id": row["file_id"],
+            "owner_id": row["share_owner_id"],
+            "filename": row["original_filename"],
+            "size_bytes": row["size_bytes"],
+        },
+    )
     response = send_file(
         path,
         as_attachment=True,

@@ -1,0 +1,343 @@
+{
+  "timestamp": "2026-12-01T14:21:59.436Z",
+  "browser": "Google Chrome (Playwright Chromium)",
+  "results": [
+    {
+      "id": "AUTH-1",
+      "group": "Authentication",
+      "action": "Submit invalid login credentials",
+      "expected": "Flash error shown",
+      "actual": "Invalid username/email or password.",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "AUTH-2",
+      "group": "Authentication",
+      "action": "Log in as administrator via visible form",
+      "expected": "Navigates to /dashboard",
+      "actual": "http://127.0.0.1:5000/dashboard",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "FR10-1",
+      "group": "Admin Overview & FR10",
+      "action": "Inspect Security & Audit Overview card on /admin",
+      "expected": "Recent failed logins >= 1 and FR10 audit coverage note visible",
+      "actual": "Failed logins: 2, Audit note: true",
+      "passed": true,
+      "screenshot": "01_admin_overview_fr10.png"
+    },
+    {
+      "id": "DEL-SELF-1",
+      "group": "Self-Deletion Guard",
+      "action": "Open Details modal for currently logged-in admin",
+      "expected": "Delete Account card is not exposed for self",
+      "actual": "Delete card hidden: true",
+      "passed": true,
+      "screenshot": "02_self_delete_hidden_modal.png"
+    },
+    {
+      "id": "DEL-SELF-2",
+      "group": "Self-Deletion Guard",
+      "action": "Open standalone detail page for logged-in admin",
+      "expected": "Delete Account card is not exposed for self",
+      "actual": "Delete card hidden: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "SEC-1",
+      "group": "Security Guardrails",
+      "action": "Attempt to disable self via standalone page control",
+      "expected": "Rejected with backend error and button recovers",
+      "actual": "Error: \"You cannot disable your own account.\", Recovered: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "USER-CREATE",
+      "group": "User Creation",
+      "action": "Created 3 disposable accounts via visible modal",
+      "expected": "All 3 accounts exist with IDs",
+      "actual": "IDs: 16, 17, 18",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "SHARE-PRE",
+      "group": "Sharing",
+      "action": "Verified share link works before account deletion",
+      "expected": "Public share page HTTP 200",
+      "actual": "Status: 200, Title: Download del_target_46735.txt — CloudVault",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "DEL-1",
+      "group": "Account Deletion",
+      "action": "Open Delete Account dialog and inspect warning/impact/backup limits",
+      "expected": "Shows permanent warning, data list, backup limitations, target user",
+      "actual": "Verified: true",
+      "passed": true,
+      "screenshot": "03_delete_step1_impact.png"
+    },
+    {
+      "id": "DEL-2",
+      "group": "Account Deletion",
+      "action": "Cancel deletion and reload detail page",
+      "expected": "Account remains intact",
+      "actual": "Still exists: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "DEL-3",
+      "group": "Account Deletion",
+      "action": "Submit wrong confirmation username",
+      "expected": "Inline error blocks advancing to Step 2",
+      "actual": "Error: \"Please type 'stg9_del1_46735' exactly to continue.\"",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "DEL-4",
+      "group": "Account Deletion",
+      "action": "Click delete without checking final confirmation box",
+      "expected": "Blocked with checkbox error",
+      "actual": "Error: \"Please check the confirmation box before submitting permanent deletion.\"",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "DEL-5",
+      "group": "Account Deletion",
+      "action": "Confirm permanent deletion on standalone detail page",
+      "expected": "Redirects to /admin/users and displays deletion summary banner",
+      "actual": "Banner: \"Account 'stg9_del1_46735' was permanently deleted. Removed: 1 file(s), 1 version(s), 1 folder(s), 0 tag(s), 1 share(s), 1 upload session(s).\"",
+      "passed": true,
+      "screenshot": "05_delete_success_banner.png"
+    },
+    {
+      "id": "DEL-6",
+      "group": "Account Deletion",
+      "action": "Search directory for deleted account",
+      "expected": "Account no longer appears in directory",
+      "actual": "Empty state visible: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "DEL-7",
+      "group": "Account Deletion",
+      "action": "Navigate to old URL /admin/users/16",
+      "expected": "Displays User Not Found error state",
+      "actual": "Title: \"User Not Found\"",
+      "passed": true,
+      "screenshot": "06_deleted_detail_404.png"
+    },
+    {
+      "id": "DEL-8",
+      "group": "Account Deletion",
+      "action": "Open deleted user share link in anonymous browser",
+      "expected": "Returns 404 Link Unavailable",
+      "actual": "Status: 404, Title: Link Unavailable — CloudVault",
+      "passed": true,
+      "screenshot": "07_deleted_owner_share_404.png"
+    },
+    {
+      "id": "DEL-9",
+      "group": "Account Deletion",
+      "action": "Delete second disposable user via User Directory modal",
+      "expected": "Modal closes, banner shows outcome, directory auto-refreshes",
+      "actual": "Banner: \"Account 'stg9_del2_46735' was permanently deleted. Removed: 0 file(s), 0 version(s), 0 folder(s), 0 tag(s), 0 share(s), 0 upload session(s).\", Empty: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "FILE-1",
+      "group": "File Management",
+      "action": "Create folder via visible toolbar popover",
+      "expected": "Folder appears in directory",
+      "actual": "Visible: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "FILE-2",
+      "group": "File Management",
+      "action": "Upload small disposable file via resumable UI",
+      "expected": "Upload succeeds and file listed in table",
+      "actual": "Visible: true",
+      "passed": true,
+      "screenshot": "08_file_uploaded.png"
+    },
+    {
+      "id": "FILE-3",
+      "group": "File Management",
+      "action": "Download file and verify content byte equality",
+      "expected": "Downloaded bytes match uploaded bytes",
+      "actual": "Match: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "FILE-4",
+      "group": "File Management",
+      "action": "Search files by filename via visible search bar",
+      "expected": "Matching file displayed",
+      "actual": "Found: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "D5-INT",
+      "group": "D5 Download Integrity",
+      "action": "Click Download on file whose stored copy is corrupted",
+      "expected": "Download blocked and integrity error flashed",
+      "actual": "Flash: \"The stored file failed integrity verification and was not downloaded.\"",
+      "passed": true,
+      "screenshot": "10_d5_integrity_rejected.png"
+    },
+    {
+      "id": "D4-QUOTA",
+      "group": "D4 Quota Rejection",
+      "action": "Attempt upload exceeding 1,000-byte quota via UI",
+      "expected": "Shows rejection error without suggesting success; progress stays 0%",
+      "actual": "Status: \"Upload rejected: This upload would exceed your storage quota. No file was saved.\", Progress: 0%, Resume hidden: true",
+      "passed": true,
+      "screenshot": "09_d4_quota_rejected.png"
+    },
+    {
+      "id": "D4-RACE",
+      "group": "D4 Simultaneous Uploads",
+      "action": "Trigger two 600-byte uploads concurrently via two browser tabs with ~940B left",
+      "expected": "Exactly one upload succeeds and one is rejected for quota",
+      "actual": "Tab1: null, Tab2: error",
+      "passed": false,
+      "screenshot": null
+    },
+    {
+      "id": "FILE-5",
+      "group": "File Versioning",
+      "action": "Inspect Version History on file detail page",
+      "expected": "Backup version and checksum status rendered",
+      "actual": "Version history verified: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "SHARE-1",
+      "group": "Sharing",
+      "action": "Create share link and open in separate anonymous browser context",
+      "expected": "Public share download page renders",
+      "actual": "Download button visible: true",
+      "passed": true,
+      "screenshot": "11_public_share_active.png"
+    },
+    {
+      "id": "SHARE-2",
+      "group": "Sharing",
+      "action": "Revoke share in UI and revisit public URL",
+      "expected": "Public URL returns 410 Link Revoked",
+      "actual": "Status: 410, Title: \"Link Revoked\"",
+      "passed": true,
+      "screenshot": "12_public_share_revoked.png"
+    },
+    {
+      "id": "RB-1",
+      "group": "Recycle Bin",
+      "action": "Soft-delete disposable file and restore via Recycle Bin UI",
+      "expected": "File restored back to active files",
+      "actual": "Status: \"File restored successfully.\"",
+      "passed": true,
+      "screenshot": "13_recycle_bin_listed.png"
+    },
+    {
+      "id": "RB-2",
+      "group": "Recycle Bin",
+      "action": "Permanently delete disposable file from Recycle Bin UI",
+      "expected": "File permanently deleted",
+      "actual": "Status: \"File permanently deleted.\"",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "RESP-1280",
+      "group": "Responsive Layout",
+      "action": "Verify Desktop (1280px) layout on directory & detail page",
+      "expected": "No unintended page horizontal overflow",
+      "actual": "Directory OK: true, Detail OK: true",
+      "passed": true,
+      "screenshot": "RESP_1280_user_detail.png"
+    },
+    {
+      "id": "RESP-768",
+      "group": "Responsive Layout",
+      "action": "Verify Tablet (768px) layout on directory & detail page",
+      "expected": "No unintended page horizontal overflow",
+      "actual": "Directory OK: true, Detail OK: true",
+      "passed": true,
+      "screenshot": "RESP_768_user_detail.png"
+    },
+    {
+      "id": "RESP-375",
+      "group": "Responsive Layout",
+      "action": "Verify Mobile (375px) layout on directory & detail page",
+      "expected": "No unintended page horizontal overflow",
+      "actual": "Directory OK: true, Detail OK: true",
+      "passed": true,
+      "screenshot": "RESP_375_user_detail.png"
+    },
+    {
+      "id": "A11Y-1",
+      "group": "Accessibility",
+      "action": "Open deletion modal, verify input autofocus, press Escape",
+      "expected": "Focus moves to confirmation input and Escape dismisses modal",
+      "actual": "Focused: true, Closed on Escape: true",
+      "passed": true,
+      "screenshot": null
+    },
+    {
+      "id": "CLEANUP-1",
+      "group": "Cleanup",
+      "action": "Delete disposable fileUser (stg9_file_46735) via UI",
+      "expected": "Disposable test account and test files removed cleanly",
+      "actual": "Removed cleanly via UI",
+      "passed": true,
+      "screenshot": null
+    }
+  ],
+  "consoleErrors": [
+    {
+      "url": "http://127.0.0.1:5000/login",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+    },
+    {
+      "url": "http://127.0.0.1:5000/admin/users/2",
+      "text": "Failed to load resource: the server responded with a status of 409 (CONFLICT)"
+    },
+    {
+      "url": "http://127.0.0.1:5000/admin/users/16",
+      "text": "Failed to load resource: the server responded with a status of 404 (NOT FOUND)"
+    },
+    {
+      "url": "http://127.0.0.1:5000/files",
+      "text": "Failed to load resource: the server responded with a status of 409 (CONFLICT)"
+    },
+    {
+      "url": "http://127.0.0.1:5000/files",
+      "text": "Failed to load resource: the server responded with a status of 409 (CONFLICT)"
+    }
+  ],
+  "pageErrors": [],
+  "networkFailures": [
+    {
+      "url": "http://127.0.0.1:5000/files/6/download",
+      "method": "GET",
+      "failure": "net::ERR_ABORTED"
+    }
+  ],
+  "serverErrors": []
+}

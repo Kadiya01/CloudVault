@@ -171,17 +171,16 @@
             headers: { "Accept": "application/json" }
         })
         .then(function (res) {
-            if (res.status === 401) {
-                return res.json().then(function (body) {
-                    throw new Error(body.error || "Authentication required. Please log in.");
-                }).catch(function (err) {
-                    throw new Error(err.message || "Authentication required. Please log in.");
-                });
-            }
-            if (!res.ok) {
-                throw new Error("HTTP error " + res.status);
-            }
-            return res.json();
+            return res.json().catch(function () { return null; }).then(function (body) {
+                if (!res.ok) {
+                    var msg = (body && body.error) || (res.status === 401 ? "Authentication required. Please log in." : "Request failed (HTTP " + res.status + ").");
+                    throw new Error(msg);
+                }
+                if (!body) {
+                    throw new Error("Unexpected response from server.");
+                }
+                return body;
+            });
         })
         .then(function (data) {
             loadingEl.style.display = "none";
@@ -367,9 +366,12 @@
             body: JSON.stringify(payload)
         })
         .then(function (res) {
-            return res.json().then(function (body) {
+            return res.json().catch(function () { return null; }).then(function (body) {
                 if (!res.ok) {
-                    throw new Error(body.error || "Action failed (HTTP " + res.status + ")");
+                    throw new Error((body && body.error) || "Action failed (HTTP " + res.status + ").");
+                }
+                if (!body) {
+                    throw new Error("Unexpected response from server.");
                 }
                 return body;
             });

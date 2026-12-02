@@ -4,11 +4,11 @@
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
 
-<section class="admin-user-detail-page" data-admin-user-detail-page>
+<section class="admin-user-detail-page" data-admin-user-detail-page data-current-admin-id="{{ current_user['id'] if current_user else '' }}">
     <div class="admin-header-row">
         <div>
             <h1>User Account Details</h1>
-            <p class="muted">Read-only account inspection and storage resource allocation.</p>
+            <p class="muted">Inspect account details, manage status, role, storage quota, or permanently delete account.</p>
         </div>
         <div class="admin-header-actions">
             <a href="/admin/users" class="btn btn-secondary btn-sm">&larr; Back to Directory</a>
@@ -115,6 +115,20 @@
                         </button>
                     </div>
                 </div>
+
+                <!-- Permanent Deletion Control (never exposed for currently logged-in admin) -->
+                <div class="management-control-card delete-danger-card" data-page-delete-card>
+                    <span class="control-card-title">Permanent Deletion</span>
+                    <p class="control-card-desc">
+                        Permanently delete this account, its files, versions, folders, tags, shares and upload sessions.
+                        Host-level backups, snapshots and anonymized audit rows are not erased.
+                    </p>
+                    <div class="control-card-action">
+                        <button type="button" class="btn btn-danger btn-sm" data-page-delete-btn>
+                            Delete Account
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -164,6 +178,8 @@
         </form>
     </div>
 </dialog>
+
+{% include "_admin_delete_dialog.html" %}
 
 <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
 {% endblock %}

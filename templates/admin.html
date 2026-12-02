@@ -209,7 +209,7 @@
         <!-- 5. Security Overview -->
         <div class="admin-section">
             <h2 class="admin-section-title">
-                <span aria-hidden="true">🔒</span> Security Overview
+                <span aria-hidden="true">🔒</span> Security &amp; Audit Overview
             </h2>
             <div class="stat-grid">
                 <div class="stat-card stat-card-security">
@@ -218,8 +218,13 @@
                         <span class="stat-card-icon" aria-hidden="true">⚠️</span>
                     </div>
                     <div class="stat-card-value" data-stat="security.recent_failed_logins">—</div>
-                    <div class="stat-card-meta">Logged authentication failures</div>
+                    <div class="stat-card-meta">Logged authentication failures (last 24h)</div>
                 </div>
+            </div>
+            <div class="audit-visibility-note" data-audit-visibility-note>
+                <strong>FR10 Audit Trail Coverage:</strong>
+                CloudVault records authentication attempts (<code>login_attempts</code>) and application activity events (<code>activity_logs</code> for uploads, downloads, soft/permanent deletions, version restores, share lifecycle, public share access, and administrator account actions) on the server.
+                No separate admin audit-log listing API endpoint is exposed by this backend release; detailed log review is performed directly through server/database administration.
             </div>
         </div>
     </div>

@@ -21,7 +21,7 @@ from pathlib import Path
 from flask import Blueprint, current_app, g, jsonify, request, url_for
 from werkzeug.utils import secure_filename
 
-from . import database
+from . import audit, database
 from .files import (
     _allowed_filename,
     _effective_quota,
@@ -523,6 +523,9 @@ def complete_upload(upload_id):
     )
 
     try:
+        # Serialise finalization with other quota-affecting writes and recompute
+        # usage from the files table while the lock is held.
+        connection.execute("BEGIN IMMEDIATE")
         cursor = connection.execute(
             "UPDATE upload_sessions SET status = 'completed', received_bytes = ?, "
             "received_chunks = ?, updated_at = ? "
@@ -533,12 +536,13 @@ def complete_upload(upload_id):
             raise ApiError("Upload session is no longer active.", 409)
 
         current_user_row = connection.execute(
-            "SELECT used_bytes, quota_bytes FROM users WHERE id = ?", (user_id,)
+            "SELECT quota_bytes FROM users WHERE id = ?", (user_id,)
         ).fetchone()
-        if (
-            current_user_row["used_bytes"] + total_size
-            > _effective_quota(current_user_row)
-        ):
+        current_used = connection.execute(
+            "SELECT COALESCE(SUM(size_bytes), 0) FROM files WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()[0]
+        if current_used + total_size > _effective_quota(current_user_row):
             raise ApiError("This upload would exceed your storage quota.", 409)
 
         file_cursor = connection.execute(
@@ -562,6 +566,19 @@ def complete_upload(upload_id):
         connection.execute(
             "UPDATE upload_sessions SET file_id = ? WHERE id = ?",
             (file_id, row["id"]),
+        )
+        audit.record_activity(
+            connection,
+            user_id,
+            "file_uploaded",
+            "file",
+            file_id,
+            {
+                "filename": row["original_filename"],
+                "size_bytes": total_size,
+                "folder_id": row["folder_id"],
+                "source": "resumable",
+            },
         )
         _recalculate_used_bytes(connection, user_id)
         connection.commit()

@@ -213,12 +213,26 @@
     function handleFailure(error) {
         setBusy(false);
         showPanel();
+        var nonRecoverable = error && (error.status === 400 || error.status === 409 || error.status === 413);
+        if (nonRecoverable) {
+            clearSaved();
+            setProgress(0);
+            showResume(false);
+            showRetry(false);
+            var msg = error.message || "Upload rejected.";
+            if (error.status === 409) {
+                setStatus("Upload rejected: " + msg + " No file was saved.", "error");
+            } else {
+                setStatus(msg, "error");
+            }
+            return;
+        }
         showResume(Boolean(current));
         showRetry(Boolean(current));
         if (current) {
             persist();
         }
-        setStatus(error.message || "Upload failed. Please retry.", "error");
+        setStatus((error && error.message) || "Upload failed. Please retry.", "error");
     }
 
     async function uploadChunk(index, file, attempt) {

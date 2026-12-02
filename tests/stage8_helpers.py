@@ -263,6 +263,13 @@ def api_patch(client, path, payload=None, csrf=CSRF_TOKEN, **kwargs):
     return client.patch(path, json=payload, headers=headers, **kwargs)
 
 
+def api_delete(client, path, csrf=CSRF_TOKEN):
+    headers = {"Accept": "application/json"}
+    if csrf is not None:
+        headers["X-CSRF-Token"] = csrf
+    return client.delete(path, headers=headers)
+
+
 def assert_used_bytes_consistent(app, user_id):
     row = one(app, "SELECT used_bytes FROM users WHERE id = ?", (user_id,))
     expected = one(

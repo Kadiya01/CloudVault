@@ -1,0 +1,490 @@
+{
+  "phase": "Stage 9.5 Phase 2",
+  "requirement": "NFR4 upload progress for large files",
+  "started_at": "2026-12-01T19:16:42.382Z",
+  "base_url": "http://127.0.0.1:5014",
+  "browser": "158.0.8127.38",
+  "files": {
+    "success": {
+      "path": "C:\\Users\\JAKADIYA\\AppData\\Local\\Temp\\opencode\\cloudvault_phase2\\phase2_large_8mb.txt",
+      "size": 8388608
+    },
+    "error": {
+      "path": "C:\\Users\\JAKADIYA\\AppData\\Local\\Temp\\opencode\\cloudvault_phase2\\phase2_error_3mb.txt",
+      "size": 3145728
+    }
+  },
+  "results": {
+    "login_url": "http://127.0.0.1:5014/dashboard",
+    "login_ok": true,
+    "successful_upload": {
+      "duration_ms": 15325,
+      "progress_at_targets": {
+        "p25": {
+          "target": "25%",
+          "ts": 5283.400000002235,
+          "panel_hidden": false,
+          "percent_text": "25%",
+          "aria_valuenow": "25",
+          "bar_width": "25%",
+          "status_text": "Uploading chunk 2 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true,
+          "screenshot": "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\01_progress_25.png"
+        },
+        "p50": {
+          "target": "50%",
+          "ts": 6966.400000002235,
+          "panel_hidden": false,
+          "percent_text": "50%",
+          "aria_valuenow": "50",
+          "bar_width": "50%",
+          "status_text": "Uploading chunk 3 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true,
+          "screenshot": "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\02_progress_50.png"
+        },
+        "p75": {
+          "target": "75%",
+          "ts": 8806.5,
+          "panel_hidden": false,
+          "percent_text": "75%",
+          "aria_valuenow": "75",
+          "bar_width": "75%",
+          "status_text": "Uploading chunk 4 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true,
+          "screenshot": "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\03_progress_75.png"
+        }
+      },
+      "final_state": {
+        "ts": 12619.400000002235,
+        "panel_hidden": false,
+        "percent_text": "100%",
+        "aria_valuenow": "100",
+        "bar_width": "100%",
+        "status_text": "Upload complete: phase2_large_8mb.txt",
+        "status_state": "success",
+        "resume_hidden": true,
+        "retry_hidden": true
+      },
+      "listed_after_reload": true,
+      "samples": [
+        {
+          "ts": 1714.4000000022352,
+          "source": "install",
+          "panel_hidden": true,
+          "percent_text": "0%",
+          "aria_valuenow": "0",
+          "bar_width": "0%",
+          "status_text": "Ready.",
+          "status_state": null,
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 2835.2000000029802,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "0%",
+          "aria_valuenow": "0",
+          "bar_width": "0%",
+          "status_text": "Starting upload...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 3497.60000000149,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "0%",
+          "aria_valuenow": "0",
+          "bar_width": "0%",
+          "status_text": "Uploading chunk 1 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 4867.20000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "25%",
+          "aria_valuenow": "25",
+          "bar_width": "25%",
+          "status_text": "Uploading chunk 1 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 4869.70000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "25%",
+          "aria_valuenow": "25",
+          "bar_width": "25%",
+          "status_text": "Uploading chunk 2 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 6614.20000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "50%",
+          "aria_valuenow": "50",
+          "bar_width": "50%",
+          "status_text": "Uploading chunk 2 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 6617.20000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "50%",
+          "aria_valuenow": "50",
+          "bar_width": "50%",
+          "status_text": "Uploading chunk 3 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 8429.300000000745,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "75%",
+          "aria_valuenow": "75",
+          "bar_width": "75%",
+          "status_text": "Uploading chunk 3 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 8432.60000000149,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "75%",
+          "aria_valuenow": "75",
+          "bar_width": "75%",
+          "status_text": "Uploading chunk 4 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 10282.20000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "100%",
+          "aria_valuenow": "100",
+          "bar_width": "100%",
+          "status_text": "Uploading chunk 4 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 10286.60000000149,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "99%",
+          "aria_valuenow": "99",
+          "bar_width": "99%",
+          "status_text": "Finalizing upload...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 12341.70000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "100%",
+          "aria_valuenow": "100",
+          "bar_width": "100%",
+          "status_text": "Upload complete: phase2_large_8mb.txt",
+          "status_state": "success",
+          "resume_hidden": true,
+          "retry_hidden": true
+        }
+      ],
+      "reload_screenshot": "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\05_upload_listed_after_reload.png",
+      "passed": true
+    },
+    "error_upload": {
+      "final_state": {
+        "ts": 6378.39999999851,
+        "panel_hidden": false,
+        "percent_text": "0%",
+        "aria_valuenow": "0",
+        "bar_width": "0%",
+        "status_text": "Upload rejected: This upload would exceed your storage quota. No file was saved.",
+        "status_state": "error",
+        "resume_hidden": true,
+        "retry_hidden": true
+      },
+      "file_still_listed": false,
+      "screenshot": "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\06_upload_quota_error.png",
+      "passed": true
+    },
+    "console_errors_expected": [
+      {
+        "url": "http://127.0.0.1:5014/files",
+        "text": "Failed to load resource: the server responded with a status of 409 (CONFLICT)"
+      }
+    ],
+    "console_errors_unexpected": [],
+    "console_clean": true,
+    "page_errors_clean": true,
+    "overall_passed": true
+  },
+  "progress_samples": [
+    {
+      "upload": "success",
+      "before": [
+        {
+          "ts": 1714.4000000022352,
+          "source": "install",
+          "panel_hidden": true,
+          "percent_text": "0%",
+          "aria_valuenow": "0",
+          "bar_width": "0%",
+          "status_text": "Ready.",
+          "status_state": null,
+          "resume_hidden": true,
+          "retry_hidden": true
+        }
+      ],
+      "after": [
+        {
+          "ts": 1714.4000000022352,
+          "source": "install",
+          "panel_hidden": true,
+          "percent_text": "0%",
+          "aria_valuenow": "0",
+          "bar_width": "0%",
+          "status_text": "Ready.",
+          "status_state": null,
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 2835.2000000029802,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "0%",
+          "aria_valuenow": "0",
+          "bar_width": "0%",
+          "status_text": "Starting upload...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 3497.60000000149,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "0%",
+          "aria_valuenow": "0",
+          "bar_width": "0%",
+          "status_text": "Uploading chunk 1 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 4867.20000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "25%",
+          "aria_valuenow": "25",
+          "bar_width": "25%",
+          "status_text": "Uploading chunk 1 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 4869.70000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "25%",
+          "aria_valuenow": "25",
+          "bar_width": "25%",
+          "status_text": "Uploading chunk 2 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 6614.20000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "50%",
+          "aria_valuenow": "50",
+          "bar_width": "50%",
+          "status_text": "Uploading chunk 2 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 6617.20000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "50%",
+          "aria_valuenow": "50",
+          "bar_width": "50%",
+          "status_text": "Uploading chunk 3 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 8429.300000000745,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "75%",
+          "aria_valuenow": "75",
+          "bar_width": "75%",
+          "status_text": "Uploading chunk 3 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 8432.60000000149,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "75%",
+          "aria_valuenow": "75",
+          "bar_width": "75%",
+          "status_text": "Uploading chunk 4 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 10282.20000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "100%",
+          "aria_valuenow": "100",
+          "bar_width": "100%",
+          "status_text": "Uploading chunk 4 of 4...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 10286.60000000149,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "99%",
+          "aria_valuenow": "99",
+          "bar_width": "99%",
+          "status_text": "Finalizing upload...",
+          "status_state": "busy",
+          "resume_hidden": true,
+          "retry_hidden": true
+        },
+        {
+          "ts": 12341.70000000298,
+          "source": "mutation",
+          "panel_hidden": false,
+          "percent_text": "100%",
+          "aria_valuenow": "100",
+          "bar_width": "100%",
+          "status_text": "Upload complete: phase2_large_8mb.txt",
+          "status_state": "success",
+          "resume_hidden": true,
+          "retry_hidden": true
+        }
+      ]
+    }
+  ],
+  "network": [
+    {
+      "ts": 1796152616089,
+      "method": "POST",
+      "url": "http://127.0.0.1:5014/api/uploads/start",
+      "status": 201,
+      "request_bytes": 67
+    },
+    {
+      "ts": 1796152616495,
+      "method": "GET",
+      "url": "http://127.0.0.1:5014/api/uploads/786c32785519458fb176a19273e03102/status",
+      "status": 200,
+      "request_bytes": null
+    },
+    {
+      "ts": 1796152618033,
+      "method": "PUT",
+      "url": "http://127.0.0.1:5014/api/uploads/786c32785519458fb176a19273e03102/chunk/0",
+      "status": 200,
+      "request_bytes": 2097152
+    },
+    {
+      "ts": 1796152619716,
+      "method": "PUT",
+      "url": "http://127.0.0.1:5014/api/uploads/786c32785519458fb176a19273e03102/chunk/1",
+      "status": 200,
+      "request_bytes": 2097152
+    },
+    {
+      "ts": 1796152621542,
+      "method": "PUT",
+      "url": "http://127.0.0.1:5014/api/uploads/786c32785519458fb176a19273e03102/chunk/2",
+      "status": 200,
+      "request_bytes": 2097152
+    },
+    {
+      "ts": 1796152623296,
+      "method": "PUT",
+      "url": "http://127.0.0.1:5014/api/uploads/786c32785519458fb176a19273e03102/chunk/3",
+      "status": 200,
+      "request_bytes": 2097152
+    },
+    {
+      "ts": 1796152625349,
+      "method": "POST",
+      "url": "http://127.0.0.1:5014/api/uploads/786c32785519458fb176a19273e03102/complete",
+      "status": 201,
+      "request_bytes": null
+    },
+    {
+      "ts": 1796152637028,
+      "method": "POST",
+      "url": "http://127.0.0.1:5014/api/uploads/start",
+      "status": 409,
+      "request_bytes": 67
+    }
+  ],
+  "console_errors": [
+    {
+      "url": "http://127.0.0.1:5014/files",
+      "text": "Failed to load resource: the server responded with a status of 409 (CONFLICT)"
+    }
+  ],
+  "page_errors": [],
+  "screenshots": [
+    "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\01_progress_25.png",
+    "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\02_progress_50.png",
+    "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\03_progress_75.png",
+    "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\04_upload_success_100.png",
+    "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\05_upload_listed_after_reload.png",
+    "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\stage9_5_evidence\\phase2\\06_upload_quota_error.png"
+  ],
+  "finished_at": "2026-12-01T19:17:31.515Z"
+}

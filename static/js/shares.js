@@ -135,15 +135,13 @@
             headers: { "Accept": "application/json" }
         })
         .then(function (res) {
-            if (res.status === 401) {
-                return res.json().then(function (body) {
-                    throw new Error(body.error || "Authentication required.");
-                }).catch(function (err) {
-                    throw new Error(err.message || "Authentication required.");
-                });
-            }
-            if (!res.ok) throw new Error("Could not load active files");
-            return res.json();
+            return res.json().catch(function () { return null; }).then(function (body) {
+                if (!res.ok) {
+                    var msg = (body && body.error) || (res.status === 401 ? "Authentication required." : "Could not load active files (HTTP " + res.status + ").");
+                    throw new Error(msg);
+                }
+                return body || {};
+            });
         })
         .then(function (data) {
             fileSelect.innerHTML = '<option value="">-- Choose a file to share --</option>';
@@ -180,15 +178,13 @@
             headers: { "Accept": "application/json" }
         })
         .then(function (res) {
-            if (res.status === 401) {
-                return res.json().then(function (body) {
-                    throw new Error(body.error || "Authentication required.");
-                }).catch(function (err) {
-                    throw new Error(err.message || "Authentication required.");
-                });
-            }
-            if (!res.ok) throw new Error("HTTP error " + res.status);
-            return res.json();
+            return res.json().catch(function () { return null; }).then(function (body) {
+                if (!res.ok) {
+                    var msg = (body && body.error) || (res.status === 401 ? "Authentication required." : "Request failed (HTTP " + res.status + ").");
+                    throw new Error(msg);
+                }
+                return body || {};
+            });
         })
         .then(function (data) {
             loadingEl.style.display = "none";
@@ -388,18 +384,12 @@
                 })
             })
             .then(function (res) {
-                if (res.status === 401) {
-                    return res.json().then(function (body) {
-                        throw new Error(body.error || "Authentication required.");
-                    }).catch(function (err) {
-                        throw new Error(err.message || "Authentication required.");
-                    });
-                }
-                return res.json().then(function (body) {
+                return res.json().catch(function () { return null; }).then(function (body) {
                     if (!res.ok) {
-                        throw new Error(body.error || "Failed to create share link (HTTP " + res.status + ")");
+                        var msg = (body && body.error) || (res.status === 401 ? "Authentication required." : "Failed to create share link (HTTP " + res.status + ").");
+                        throw new Error(msg);
                     }
-                    return body;
+                    return body || {};
                 });
             })
             .then(function (data) {
@@ -473,18 +463,12 @@
             }
         })
         .then(function (res) {
-            if (res.status === 401) {
-                return res.json().then(function (body) {
-                    throw new Error(body.error || "Authentication required.");
-                }).catch(function (err) {
-                    throw new Error(err.message || "Authentication required.");
-                });
-            }
-            return res.json().then(function (body) {
+            return res.json().catch(function () { return null; }).then(function (body) {
                 if (!res.ok) {
-                    throw new Error(body.error || "Failed to revoke share (HTTP " + res.status + ")");
+                    var msg = (body && body.error) || (res.status === 401 ? "Authentication required." : "Failed to revoke share (HTTP " + res.status + ").");
+                    throw new Error(msg);
                 }
-                return body;
+                return body || {};
             });
         })
         .then(function (data) {

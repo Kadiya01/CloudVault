@@ -1,17 +1,22 @@
 /* CloudVault main stylesheet. Plain CSS only; no frameworks. */
 
 :root {
-    --cv-bg: #0f172a;
-    --cv-surface: #1e293b;
-    --cv-surface-alt: #273449;
-    --cv-border: #334155;
-    --cv-text: #e2e8f0;
-    --cv-muted: #94a3b8;
-    --cv-accent: #38bdf8;
-    --cv-accent-strong: #0ea5e9;
-    --cv-success: #22c55e;
-    --cv-error: #f87171;
-    --cv-warning: #fbbf24;
+    /* Option A: Light Cloud SaaS palette (Ice-blue canvas with crisp white cards) */
+    --cv-bg: #f0f6fc;
+    --cv-surface: #ffffff;
+    --cv-surface-alt: #f1f5f9;
+    --cv-border: #cbd5e1;
+    --cv-border-subtle: #e2e8f0;
+    --cv-text: #0f172a;
+    --cv-muted: #64748b;
+    --cv-accent: #0284c7;
+    --cv-accent-strong: #0369a1;
+    --cv-success: #16a34a;
+    --cv-error: #dc2626;
+    --cv-warning: #d97706;
+    --cv-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --cv-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --cv-shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 10px 15px -3px rgba(15, 23, 42, 0.05);
     --cv-radius: 10px;
     --cv-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -123,6 +128,7 @@ a:focus {
     background: var(--cv-surface);
     border: 1px solid var(--cv-border);
     border-radius: var(--cv-radius);
+    box-shadow: var(--cv-shadow);
 }
 
 .auth-card h1,
@@ -137,6 +143,7 @@ a:focus {
     background: var(--cv-surface);
     border: 1px solid var(--cv-border);
     border-radius: var(--cv-radius);
+    box-shadow: var(--cv-shadow);
 }
 
 .muted {
@@ -212,13 +219,13 @@ a:focus {
 
 .btn-primary {
     width: 100%;
-    background: var(--cv-accent-strong);
-    color: #082f49;
+    background: var(--cv-accent);
+    color: #ffffff;
 }
 
 .btn-primary:hover,
 .btn-primary:focus {
-    background: var(--cv-accent);
+    background: var(--cv-accent-strong);
 }
 
 .btn-secondary {
@@ -925,14 +932,14 @@ html[data-saver="on"] .file-table th {
     border-radius: var(--cv-radius);
     background: var(--cv-surface);
     color: var(--cv-text);
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    box-shadow: var(--cv-shadow-md);
     max-width: 30rem;
     width: calc(100% - 2rem);
 }
 
 .cv-dialog::backdrop {
-    background: rgba(0, 0, 0, 0.6);
-    backdrop-filter: blur(2px);
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
 }
 
 .cv-dialog-content {
@@ -948,11 +955,11 @@ html[data-saver="on"] .file-table th {
 .dialog-warning {
     margin: 1rem 0;
     padding: 0.75rem;
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.3);
+    background: rgba(217, 119, 6, 0.1);
+    border: 1px solid rgba(217, 119, 6, 0.35);
     border-radius: 6px;
     font-size: 0.85rem;
-    color: var(--cv-warning);
+    color: #92400e;
 }
 
 .dialog-actions {
@@ -977,12 +984,12 @@ html[data-saver="on"] .file-table th {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    background: rgba(251, 191, 36, 0.12);
-    border: 1px solid rgba(251, 191, 36, 0.35);
+    background: rgba(217, 119, 6, 0.1);
+    border: 1px solid rgba(217, 119, 6, 0.35);
     border-radius: var(--cv-radius);
     padding: 0.85rem 1.1rem;
     margin-bottom: 1.5rem;
-    color: #fef3c7;
+    color: #78350f;
     font-size: 0.92rem;
     line-height: 1.45;
 }
@@ -995,7 +1002,7 @@ html[data-saver="on"] .file-table th {
 }
 
 .quota-warning-content strong {
-    color: var(--cv-warning);
+    color: #92400e;
     display: inline;
     margin-right: 0.35rem;
 }

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-29T22:46:19.062Z",
+  "timestamp": "2026-11-30T08:43:47.768Z",
   "browser": "Google Chrome (Chromium)",
   "results": [
     {
@@ -116,7 +116,7 @@
     },
     {
       "testId": "C.4-C.5",
-      "action": "Submit valid account (browser_user_9281)",
+      "action": "Submit valid account (browser_user_7885)",
       "expected": "Dialog closed and user appears in directory",
       "actual": "Created user visible: true",
       "passed": true,
@@ -126,7 +126,7 @@
       "testId": "C.6",
       "action": "Open user detail modal dialog",
       "expected": "Detail dialog rendered with matching username",
-      "actual": "Username in modal: browser_user_9281",
+      "actual": "Username in modal: browser_user_7885",
       "passed": true,
       "screenshot": "C6_user_detail_dialog.png"
     },

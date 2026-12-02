@@ -1,0 +1,50 @@
+{
+  "phase": "Stage 9.5 Phase 5",
+  "python": "C:\\Users\\JAKADIYA\\Desktop\\CloudVault\\venv\\Scripts\\python.exe",
+  "pytest": {
+    "command": "venv\\Scripts\\python.exe -m pytest -q",
+    "start": "2026-12-02T21:01:15.0767251+01:00",
+    "end": "2026-12-02T21:04:40.3209684+01:00",
+    "wall_duration_seconds": 205.24,
+    "reported_duration": "185.56s (0:03:05)",
+    "exit_code": 0,
+    "passed": 215,
+    "failed": 0,
+    "skipped": 1,
+    "errors": 0,
+    "summary_line": "215 passed, 1 skipped in 185.56s (0:03:05)",
+    "output_file": "stage9_5_evidence/phase5/pytest_full_output.txt"
+  },
+  "skip_verification": {
+    "command": "venv\\Scripts\\python.exe -m pytest -q -rs tests\\test_stage8_shares.py::test_symlinked_public_file_is_rejected_when_supported",
+    "exit_code": 0,
+    "result": "1 skipped in 1.79s",
+    "reason": "tests\\test_stage8_shares.py:403: Symbolic links are not supported in this environment",
+    "output_file": "stage9_5_evidence/phase5/skipped_test_output.txt"
+  },
+  "test_collection": {
+    "command": "venv\\Scripts\\python.exe -m pytest --collect-only -q",
+    "exit_code": 0,
+    "collected_tests": 216,
+    "output_file": "stage9_5_evidence/phase5/pytest_collect_only.txt"
+  },
+  "compileall": {
+    "command": "venv\\Scripts\\python.exe -m compileall -q app tests",
+    "start": "2026-12-02T21:05:01.9388578+01:00",
+    "end": "2026-12-02T21:05:03.5339919+01:00",
+    "exit_code": 0,
+    "output": "No output (quiet mode).",
+    "output_file": "stage9_5_evidence/phase5/compileall_output.txt"
+  },
+  "git_diff_check": {
+    "command": "git diff --check",
+    "exit_code": 0,
+    "whitespace_errors": 0,
+    "warnings": [
+      "browser_evidence/browser_test_summary.json: LF will be replaced by CRLF the next time Git touches it",
+      "static/js/uploads.js: LF will be replaced by CRLF the next time Git touches it"
+    ],
+    "warning_interpretation": "Line-ending conversion advisories for files already modified before Phase 5; not whitespace errors and not changes made by this phase.",
+    "output_file": "stage9_5_evidence/phase5/git_diff_check_output.txt"
+  }
+}

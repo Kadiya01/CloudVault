@@ -11,13 +11,18 @@ the admin frontend; password hashes are never returned.
 """
 
 import json
+import os
+import re
+import shutil
 import sqlite3
+import uuid
 from datetime import datetime, timedelta, timezone
 from functools import wraps
+from pathlib import Path
 
-from flask import Blueprint, g, jsonify, render_template, request
+from flask import Blueprint, current_app, g, jsonify, render_template, request
 
-from . import database
+from . import audit, database
 from .auth import (
     admin_required,
     create_user,
@@ -36,6 +41,7 @@ RECENT_FAILED_LOGIN_HOURS = 24
 # quota_bytes inside the range the schema can store.
 MAX_SQLITE_INTEGER = 9223372036854775807
 USER_CREATED_ACTION = "admin_user_created"
+SESSION_ID_RE = re.compile(r"^[0-9a-f]{32}$")
 UPDATABLE_FIELDS = frozenset({"is_active", "role", "quota_bytes"})
 FIELD_ACTIONS = {
     "role": "admin_user_role_changed",
@@ -524,6 +530,230 @@ def update_user_account(user_id):
         (user_id,),
     ).fetchone()
     return jsonify(data={"user": _user_payload(row), "changed": changed})
+
+
+def _safe_owned_directory(config_key, user_id):
+    """Resolve a per-user storage/backup directory without following symlinks."""
+    root = Path(current_app.config[config_key]).resolve()
+    raw = root / str(user_id)
+    if raw.is_symlink():
+        raise ValueError("Owned object directory must not be a symbolic link.")
+    candidate = raw.resolve()
+    if candidate.parent != root:
+        raise ValueError("Owned object directory is outside its storage root.")
+    return candidate
+
+
+def _safe_upload_session_directory(upload_id):
+    if not SESSION_ID_RE.fullmatch(upload_id or ""):
+        raise ValueError("Upload session identifier is invalid.")
+    root = Path(current_app.config["TEMPORARY_UPLOADS_DIR"]).resolve()
+    raw = root / upload_id
+    if raw.is_symlink():
+        raise ValueError("Upload session directory must not be a symbolic link.")
+    candidate = raw.resolve()
+    if candidate.parent != root:
+        raise ValueError("Upload session directory escaped its root.")
+    return candidate
+
+
+def _deletion_physical_paths(connection, user_id):
+    """Return existing storage/backup/session directories owned by ``user_id``."""
+    paths = []
+    session_ids = connection.execute(
+        "SELECT upload_id FROM upload_sessions WHERE user_id = ?", (user_id,)
+    ).fetchall()
+    for row in session_ids:
+        candidate = _safe_upload_session_directory(row["upload_id"])
+        if candidate.exists():
+            paths.append(candidate)
+    for key in ("STORAGE_DIR", "BACKUP_DIR"):
+        candidate = _safe_owned_directory(key, user_id)
+        if candidate.exists():
+            paths.append(candidate)
+    return list(dict.fromkeys(paths))
+
+
+def _deletion_summary(connection, user_id, user_row):
+    def scalar(sql, params=(user_id,)):
+        return connection.execute(sql, params).fetchone()[0]
+
+    return {
+        "target_id": user_id,
+        "target_username": user_row["username"],
+        "files": scalar("SELECT COUNT(*) FROM files WHERE user_id = ?"),
+        "file_versions": scalar(
+            "SELECT COUNT(*) FROM file_versions v JOIN files f ON f.id = v.file_id "
+            "WHERE f.user_id = ?"
+        ),
+        "folders": scalar("SELECT COUNT(*) FROM folders WHERE user_id = ?"),
+        "tags": scalar("SELECT COUNT(*) FROM tags WHERE user_id = ?"),
+        "shares": scalar("SELECT COUNT(*) FROM shares WHERE user_id = ?"),
+        "upload_sessions": scalar(
+            "SELECT COUNT(*) FROM upload_sessions WHERE user_id = ?"
+        ),
+        "used_bytes": user_row["used_bytes"],
+    }
+
+
+def _quarantine_paths(paths):
+    """Atomically move owned files/directories aside for rollback safety."""
+    moved = []
+    try:
+        for path in paths:
+            if path.is_symlink():
+                raise ValueError("Refusing to remove a symbolic link.")
+            if not path.exists():
+                continue
+            quarantined = path.with_name(path.name + ".deleting-" + uuid.uuid4().hex)
+            os.replace(path, quarantined)
+            moved.append((path, quarantined))
+        return moved
+    except Exception:
+        _restore_quarantine(moved)
+        raise
+
+
+def _restore_quarantine(moved):
+    for original, quarantined in reversed(moved):
+        try:
+            if quarantined.exists():
+                os.replace(quarantined, original)
+        except OSError:
+            current_app.logger.exception(
+                "Could not restore quarantined account object: %s", original
+            )
+
+
+def _purge_quarantine(moved):
+    """Remove quarantined objects after commit; return the failure count."""
+    failures = 0
+    for _, quarantined in moved:
+        try:
+            if quarantined.is_symlink():
+                quarantined.unlink()
+            elif quarantined.is_dir():
+                shutil.rmtree(quarantined)
+            else:
+                quarantined.unlink()
+        except OSError:
+            failures += 1
+            current_app.logger.exception(
+                "Could not purge quarantined account object: %s", quarantined
+            )
+    return failures
+
+
+@bp.delete("/api/admin/users/<int:user_id>")
+@admin_api_required
+def delete_user_account(user_id):
+    if user_id <= 0:
+        return jsonify(error="User not found."), 404
+
+    connection = database.get_db()
+    moved = []
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+
+        # Revalidate the acting administrator while the write lock is held so a
+        # concurrent deletion cannot leave the system without an administrator.
+        actor = connection.execute(
+            "SELECT id, role, is_active FROM users WHERE id = ?", (g.user["id"],)
+        ).fetchone()
+        if actor is None or actor["is_active"] != 1 or actor["role"] != "admin":
+            connection.rollback()
+            return jsonify(error="Administrator access required."), 403
+
+        row = connection.execute(
+            "SELECT id, username, email, role, is_active, used_bytes "
+            "FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+        if row is None:
+            connection.rollback()
+            return jsonify(error="User not found."), 404
+        if user_id == g.user["id"]:
+            connection.rollback()
+            return jsonify(
+                error="You cannot delete your own account."
+            ), 409
+        if row["role"] == "admin" and row["is_active"] == 1:
+            active_admins = connection.execute(
+                "SELECT COUNT(*) FROM users WHERE role = 'admin' AND is_active = 1"
+            ).fetchone()[0]
+            if active_admins <= 1:
+                connection.rollback()
+                return jsonify(
+                    error="At least one active administrator must remain."
+                ), 409
+
+        summary = _deletion_summary(connection, user_id, row)
+        paths = _deletion_physical_paths(connection, user_id)
+        moved = _quarantine_paths(paths)
+
+        audit.record_activity(
+            connection,
+            g.user["id"],
+            "admin_user_deleted",
+            "user",
+            user_id,
+            summary,
+        )
+        connection.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        connection.commit()
+    except sqlite3.Error:
+        connection.rollback()
+        _restore_quarantine(moved)
+        current_app.logger.exception("Account deletion failed for user %s", user_id)
+        return jsonify(error="Unable to delete the user account."), 500
+    except (OSError, ValueError):
+        connection.rollback()
+        _restore_quarantine(moved)
+        current_app.logger.exception(
+            "Account deletion could not safely remove owned objects for user %s",
+            user_id,
+        )
+        return jsonify(
+            error="Account deletion could not be completed safely."
+        ), 500
+
+    cleanup_failures = _purge_quarantine(moved)
+    if cleanup_failures:
+        try:
+            audit.record_activity(
+                connection,
+                g.user["id"],
+                "admin_user_delete_cleanup_failed",
+                "user",
+                user_id,
+                {
+                    "target_username": row["username"],
+                    "cleanup_failures": cleanup_failures,
+                },
+            )
+            connection.commit()
+        except sqlite3.Error:
+            connection.rollback()
+            current_app.logger.exception(
+                "Could not record account cleanup failure for user %s", user_id
+            )
+
+    return jsonify(
+        success=True,
+        message=(
+            "User account deleted."
+            if not cleanup_failures
+            else "User account deleted; some physical objects could not be removed."
+        ),
+        deleted_user={
+            "id": user_id,
+            "username": row["username"],
+            "email": row["email"],
+        },
+        summary=summary,
+        cleanup_complete=cleanup_failures == 0,
+        cleanup_failures=cleanup_failures,
+    )
 
 
 @bp.get("/admin/users")

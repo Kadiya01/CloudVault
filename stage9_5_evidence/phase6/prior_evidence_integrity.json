@@ -1,0 +1,15 @@
+{
+  "phase": "Stage 9.5 Phase 6",
+  "generated_at": "2026-12-02T21:39:43.3600917+01:00",
+  "purpose": "Verify that reports and evidence created before Phase 6 were not modified.",
+  "pre_phase6_manifest": "C:\\Users\\JAKADIYA\\AppData\\Local\\Temp\\opencode\\phase6_pre_hashes.json",
+  "scope": "63 prior report and evidence files hashed before Phase 6 work began",
+  "algorithm": "SHA-256",
+  "checked_files": 63,
+  "missing_files": 0,
+  "changed_files": 0,
+  "unchanged_files": 63,
+  "mismatches": [],
+  "result": "PASS",
+  "note": "Phase 6-created reports and evidence are intentionally excluded from this prior-file integrity comparison."
+}
