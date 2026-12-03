@@ -1,0 +1,80 @@
+ M README.md
+ M REQUIREMENTS_TRACEABILITY_MATRIX.md
+ M app/__init__.py
+ M app/admin.py
+ M app/files.py
+ M app/shares.py
+ M app/uploads.py
+ M browser_evidence/A11Y_escape_dismiss.png
+ M browser_evidence/A1_login_page.png
+ M browser_evidence/A2_invalid_credentials_filled.png
+ M browser_evidence/A3_invalid_login_flash.png
+ M browser_evidence/A5_admin_logged_in.png
+ M browser_evidence/A6_logged_out.png
+ M browser_evidence/B1_admin_dashboard.png
+ M browser_evidence/B2_admin_metrics.png
+ M browser_evidence/B3_user_directory.png
+ M browser_evidence/B4_directory_search.png
+ M browser_evidence/B5_directory_role_filter.png
+ M browser_evidence/B7_user_detail_dialog.png
+ M browser_evidence/C1_create_user_modal.png
+ M browser_evidence/C3_validation_error.png
+ M browser_evidence/C4_valid_create_form.png
+ M browser_evidence/C5_user_created_in_directory.png
+ M browser_evidence/C6_user_detail_dialog.png
+ M browser_evidence/D10_quota_updated_display.png
+ M browser_evidence/D1_disable_confirm_modal.png
+ M browser_evidence/D3_account_disabled.png
+ M browser_evidence/D4_account_re_enabled.png
+ M browser_evidence/D5_promote_confirm_modal.png
+ M browser_evidence/D6_user_promoted_admin.png
+ M browser_evidence/D7_user_demoted_back.png
+ M browser_evidence/D8_set_quota_zero_modal.png
+ M browser_evidence/D9_quota_default_display.png
+ M browser_evidence/E1_self_disable_rejected.png
+ M browser_evidence/E2_self_demote_rejected.png
+ M browser_evidence/F1_recycle_bin_page.png
+ M browser_evidence/G1_shares_page.png
+ M browser_evidence/G4_public_share_404.png
+ M browser_evidence/H1_files_dashboard.png
+ M browser_evidence/RESP_1280_desktop.png
+ M browser_evidence/RESP_375_mobile.png
+ M browser_evidence/RESP_768_tablet.png
+ M browser_evidence/browser_test_summary.json
+ M static/css/admin.css
+ M static/css/app.css
+ M static/js/admin.js
+ M static/js/recycle_bin.js
+ M static/js/shares.js
+ M static/js/uploads.js
+ M templates/admin.html
+ M templates/admin_user_detail.html
+ M templates/admin_users.html
+ M tests/stage8_helpers.py
+?? STAGE9_5_FINAL_ACCEPTANCE_REPORT.md
+?? STAGE9_5_FINAL_PROJECT_STATUS.md
+?? STAGE9_5_PHASE0_BASELINE.md
+?? STAGE9_5_PHASE1_D4_RACE_REPORT.md
+?? STAGE9_5_PHASE2_NFR4_REPORT.md
+?? STAGE9_5_PHASE3_NFR2_REPORT.md
+?? STAGE9_5_PHASE4_LINUX_REPORT.md
+?? STAGE9_5_PHASE5_REGRESSION_AND_RECONCILIATION_REPORT.md
+?? STAGE9_BACKEND_REPORT.md
+?? STAGE9_FRONTEND_REPORT.md
+?? app/audit.py
+?? app/errors.py
+?? app/integrity.py
+?? browser_evidence/optionA_admin_overview_light.png
+?? browser_evidence/optionA_admin_users_light.png
+?? browser_evidence/optionA_dialog_light.png
+?? browser_evidence/optionA_login_light.png
+?? browser_evidence_stage9/
+?? docs/
+?? run_stage9_browser_tests.js
+?? stage9_5_evidence/
+?? templates/_admin_delete_dialog.html
+?? tests/test_stage9_account_deletion.py
+?? tests/test_stage9_audit.py
+?? tests/test_stage9_d3_errors.py
+?? tests/test_stage9_d4_quota.py
+?? tests/test_stage9_d5_integrity.py

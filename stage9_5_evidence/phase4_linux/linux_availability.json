@@ -1,0 +1,69 @@
+{
+  "phase": "9.5-phase4",
+  "requirement": "NFR5",
+  "recorded_at": "2026-12-01T21:28:33+01:00",
+  "host": {
+    "os": "Microsoft Windows 10 Pro",
+    "version": "10.0.19045",
+    "note": "The repository documentation says Windows 11, but the verification host reports Windows 10 Pro 10.0.19045."
+  },
+  "linux_environment": {
+    "available": false,
+    "distribution": null,
+    "linux_python": null,
+    "reason": "No installed WSL distribution, Linux virtual machine, container runtime, or other genuine Linux environment was detected."
+  },
+  "wsl": {
+    "executable": "C:\\WINDOWS\\system32\\wsl.exe",
+    "commands": [
+      {
+        "command": "wsl.exe --version",
+        "exit_code": 1,
+        "result": "No version information returned."
+      },
+      {
+        "command": "wsl.exe --status",
+        "exit_code": 50,
+        "result": "No status details returned."
+      },
+      {
+        "command": "wsl.exe -l -v",
+        "exit_code": 1,
+        "result": "Returned usage/help output instead of an installed-distribution list."
+      },
+      {
+        "command": "wsl.exe -l -q",
+        "exit_code": 1,
+        "result": "Returned usage/help output instead of an installed-distribution list."
+      },
+      {
+        "command": "wsl.exe --list --online",
+        "exit_code": 0,
+        "result": "Succeeded, but only listed distributions that can be installed. This does not prove an installed Linux distribution."
+      }
+    ],
+    "lxss_registry_key_present": false,
+    "lxss_registry_key": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Lxss",
+    "interpretation": "WSL tooling is present, but no installed WSL distribution is available."
+  },
+  "virtualization_and_containers": {
+    "get_vm_cmdlet_available": false,
+    "hyperv_vmms_service_present": false,
+    "hyperv_vmcompute_service_present": false,
+    "virtualbox_present": false,
+    "vmware_workstation_present": false,
+    "docker_present": false,
+    "podman_present": false
+  },
+  "linux_execution": {
+    "commands_executed": [],
+    "tests_executed": false,
+    "compileall_executed": false,
+    "reason": "A genuine Linux environment was unavailable; Windows-only execution cannot satisfy NFR5."
+  },
+  "classification": {
+    "nfr5": "BLOCKED / NOT VERIFIED",
+    "phase4": "BLOCKED",
+    "pass_claimed": false
+  }
+}

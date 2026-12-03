@@ -1,0 +1,88 @@
+{
+  "phase": "Stage 9.5 Phase 5",
+  "audited_at": "2026-12-02T21:16:07+01:00",
+  "stage9_frontend_evidence": {
+    "summary_file": "browser_evidence_stage9/stage9_browser_summary.json",
+    "summary_exists": true,
+    "results": 34,
+    "passed": 33,
+    "failed": 1,
+    "failed_test": {
+      "id": "D4-RACE",
+      "actual": "Tab1: null, Tab2: error"
+    },
+    "screenshot_references": 19,
+    "missing_screenshot_references": 0,
+    "screenshot_files_valid_png": 19,
+    "page_errors": 0,
+    "server_errors": 0,
+    "console_errors": 5,
+    "network_failures": 1,
+    "browser_finding": "The 5 console entries are expected negative-test HTTP responses; the network failure is the aborted intercepted download. The report's 33/34 browser matrix is supported by the summary.",
+    "d4_artifact_support": "run_stage9_browser_tests.js reads Tab 1 status after a successful upload can trigger window.location.reload(); Phase 1 separately reproduces the quota contention and verifies database/storage invariants."
+  },
+  "phase1_evidence": {
+    "file": "stage9_5_evidence/phase1_d4_race.json",
+    "exists": true,
+    "normal_runs": 20,
+    "normal_passed": 20,
+    "normal_failed": 0,
+    "resumable_runs": 20,
+    "resumable_passed": 20,
+    "resumable_failed": 0,
+    "overall_passed": true,
+    "invariant_failures": 0,
+    "client_results_present": true,
+    "final_state_present": true,
+    "ephemeral_paths_still_present": false,
+    "finding": "The durable JSON contains per-run client results and final DB/storage state. Its temporary database/storage paths no longer exist, but those paths are not the report's cited evidence."
+  },
+  "phase2_evidence": {
+    "file": "stage9_5_evidence/phase2_nfr4_browser.json",
+    "exists": true,
+    "browser": "158.0.8127.38",
+    "overall_passed": true,
+    "progress_targets": ["25%", "50%", "75%"],
+    "final_progress": "100%",
+    "error_progress": "0%",
+    "network_events": 8,
+    "screenshots_reported": 6,
+    "screenshots_present": 6,
+    "screenshot_files_valid_png": 6,
+    "visual_spot_check": "04_upload_success_100.png shows 100% and the success message; JSON and network log support four 2 MiB chunks and completion.",
+    "finding": "Phase 2 claims are supported by JSON, network events, and screenshots. The recorded 100%->99%->100% finalization nuance is present in the evidence."
+  },
+  "phase3_evidence": {
+    "directory": "stage9_5_evidence/phase3_nfr2/",
+    "json_exists": true,
+    "text_exists": true,
+    "final_nfr2": "BLOCKED",
+    "physical_device_available": false,
+    "emulation_used": false,
+    "screenshots_expected": 0,
+    "finding": "The evidence supports the report's blocked classification; no physical Android or iOS device was available."
+  },
+  "phase4_evidence": {
+    "directory": "stage9_5_evidence/phase4_linux/",
+    "json_exists": true,
+    "inspection_exists": true,
+    "final_nfr5": "BLOCKED / NOT VERIFIED",
+    "linux_environment_available": false,
+    "installed_wsl_distribution": false,
+    "command_exit_codes": {
+      "wsl.exe --version": 1,
+      "wsl.exe --status": 50,
+      "wsl.exe -l -v": 1,
+      "wsl.exe -l -q": 1,
+      "wsl.exe --list --online": 0
+    },
+    "finding": "The evidence supports the report's blocked classification. The online distribution list only shows installable distributions, not an installed Linux environment."
+  },
+  "discrepancies_and_limitations": [
+    "The repository documentation and prior test reports say Windows 11; the Phase 5 host reports Windows 10 Pro 10.0.19045.",
+    "The Stage 9 browser summary records one D4-RACE failure; Phase 1 provides independent evidence that the underlying quota behavior passed, so the browser failure is an evidence-capture artifact.",
+    "The RTM still lists NFR4 as Implemented, unverified and NFR2/NFR5 as In progress; Phase 5 assesses NFR4 as PASS and NFR2/NFR5 as BLOCKED/NOT VERIFIED.",
+    "Phase 1 JSON references temporary DB/storage paths that no longer exist; the durable per-run results remain in the JSON.",
+    "No evidence was found for physical Android/iOS testing or genuine Linux execution."
+  ]
+}

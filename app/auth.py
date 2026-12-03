@@ -87,11 +87,13 @@ def user_exists(connection, username, email):
 
 
 def create_user(connection, username, email, password, role="user",
-                quota_bytes=None):
+                quota_bytes=None, commit=True):
     """Insert a user with a hashed password and return the new id.
 
     New accounts receive the configured default quota unless an explicit value
-    is supplied.
+    is supplied. Callers that need the insert to participate in an outer
+    transaction (for example, to write an audit record atomically) can pass
+    ``commit=False`` and commit the connection themselves.
     """
     if quota_bytes is None:
         quota_bytes = (
@@ -105,14 +107,17 @@ def create_user(connection, username, email, password, role="user",
         "VALUES (?, ?, ?, ?, ?)",
         (username.strip(), email.strip().lower(), password_hash, role, quota_bytes),
     )
-    connection.commit()
+    if commit:
+        connection.commit()
     return cursor.lastrowid
 
 
 def record_login_attempt(connection, user_id, identifier, success):
     """Record a login attempt without ever storing the password."""
     identifier = (identifier or "").strip() or "unknown"
-    user_agent = request.user_agent.string if request.user_agent else None
+    # ``UserAgent`` is falsy when the client string is not a recognised
+    # browser, so read ``.string`` directly instead of truth-testing it.
+    user_agent = request.user_agent.string or None
     connection.execute(
         "INSERT INTO login_attempts "
         "(user_id, username_attempted, success, ip_address, user_agent) "

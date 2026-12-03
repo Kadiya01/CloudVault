@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}User Details — CloudVault Admin{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+
+<section class="admin-user-detail-page" data-admin-user-detail-page data-current-admin-id="{{ current_user['id'] if current_user else '' }}">
+    <div class="admin-header-row">
+        <div>
+            <h1>User Account Details</h1>
+            <p class="muted">Inspect account details, manage status, role, storage quota, or permanently delete account.</p>
+        </div>
+        <div class="admin-header-actions">
+            <a href="/admin/users" class="btn btn-secondary btn-sm">&larr; Back to Directory</a>
+            <button type="button" class="btn btn-secondary btn-sm" data-refresh-detail aria-label="Refresh user detail">
+                Refresh Account
+            </button>
+        </div>
+    </div>
+
+    <!-- Sub-navigation -->
+    <nav class="admin-subnav" aria-label="Admin Sections">
+        <a href="{{ url_for('auth.admin') }}" class="admin-subnav-link">Overview</a>
+        <a href="/admin/users" class="admin-subnav-link">Users Directory</a>
+        <span class="admin-subnav-link active" aria-current="page">Account Detail</span>
+    </nav>
+
+    <!-- Global Alert / Success Banner -->
+    <div class="admin-alert-banner alert-success" data-admin-success-banner style="display: none;" role="status" aria-live="polite">
+        <span data-admin-success-text>User updated successfully.</span>
+        <button type="button" class="alert-close" data-alert-close aria-label="Dismiss notification">&times;</button>
+    </div>
+
+    <!-- Loading State -->
+    <div class="admin-loading" data-detail-page-loading>
+        <div class="admin-spinner" aria-hidden="true"></div>
+        <p>Loading user account details...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="admin-error-panel" data-detail-page-error style="display: none;" role="alert">
+        <h3 data-error-title>Unable to load user</h3>
+        <p class="error-text" data-error-message>Could not fetch the specified account information.</p>
+        <a href="/admin/users" class="btn btn-secondary btn-sm">Return to User Directory</a>
+    </div>
+
+    <!-- Main Detail Card -->
+    <div class="detail-card" data-detail-page-content style="display: none;">
+        <h2 data-page-user-heading>Account Information</h2>
+        
+        <dl class="detail-list">
+            <dt>User ID</dt>
+            <dd data-page-user-id>—</dd>
+
+            <dt>Username</dt>
+            <dd><strong data-page-user-username>—</strong></dd>
+
+            <dt>Email Address</dt>
+            <dd data-page-user-email>—</dd>
+
+            <dt>Role</dt>
+            <dd data-page-user-role>—</dd>
+
+            <dt>Account Status</dt>
+            <dd data-page-user-status>—</dd>
+
+            <dt>Registration Date</dt>
+            <dd data-page-user-created>—</dd>
+        </dl>
+
+        <h3 style="font-size: 1.05rem; margin: 1.75rem 0 0.5rem;">Storage Utilization</h3>
+        <div class="user-storage-bar-wrap">
+            <div class="user-storage-progress" style="height: 10px;">
+                <div class="user-storage-fill" data-page-user-storage-fill style="width: 0%;"></div>
+            </div>
+            <div class="user-storage-labels">
+                <span data-page-user-storage-used>Used: —</span>
+                <span data-page-user-storage-quota>Quota: —</span>
+            </div>
+        </div>
+
+        <!-- Administrative Management Controls -->
+        <div class="detail-management-panel">
+            <h3>Account Management Controls</h3>
+            <div class="management-control-grid">
+                <!-- Status Control -->
+                <div class="management-control-card">
+                    <span class="control-card-title">Account Status</span>
+                    <p class="control-card-desc" data-page-status-desc>Enable or disable login access for this account.</p>
+                    <div class="control-card-action">
+                        <button type="button" class="btn btn-secondary btn-sm" data-page-toggle-status-btn>
+                            Toggle Status
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Role Control -->
+                <div class="management-control-card">
+                    <span class="control-card-title">Account Role</span>
+                    <p class="control-card-desc" data-page-role-desc>Switch account role between Standard User and Administrator.</p>
+                    <div class="control-card-action">
+                        <button type="button" class="btn btn-secondary btn-sm" data-page-toggle-role-btn>
+                            Change Role
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Storage Quota Control -->
+                <div class="management-control-card">
+                    <span class="control-card-title">Storage Quota</span>
+                    <p class="control-card-desc">Assign a custom byte quota or reset to system default (0).</p>
+                    <div class="control-card-action">
+                        <button type="button" class="btn btn-secondary btn-sm" data-page-edit-quota-btn>
+                            Modify Quota
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Permanent Deletion Control (never exposed for currently logged-in admin) -->
+                <div class="management-control-card delete-danger-card" data-page-delete-card>
+                    <span class="control-card-title">Permanent Deletion</span>
+                    <p class="control-card-desc">
+                        Permanently delete this account, its files, versions, folders, tags, shares and upload sessions.
+                        Host-level backups, snapshots and anonymized audit rows are not erased.
+                    </p>
+                    <div class="control-card-action">
+                        <button type="button" class="btn btn-danger btn-sm" data-page-delete-btn>
+                            Delete Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Confirmation Dialog for Status & Role Changes -->
+<dialog id="admin-confirm-action-dialog" class="cv-dialog" aria-labelledby="confirm-action-title">
+    <div class="cv-dialog-content">
+        <h3 id="confirm-action-title" data-confirm-action-title>Confirm Action</h3>
+        <p data-confirm-action-desc>Are you sure you want to proceed?</p>
+        <div class="dialog-warning" data-confirm-action-warning style="display: none;">
+            <strong data-confirm-warning-heading>Notice:</strong> <span data-confirm-warning-text></span>
+        </div>
+        <div class="admin-form-alert" data-confirm-action-error style="display: none; margin-top: 0.75rem;"></div>
+        <div class="button-row dialog-actions" style="margin-top: 1.25rem;">
+            <button type="button" class="btn btn-secondary" data-confirm-cancel-btn>Cancel</button>
+            <button type="button" class="btn btn-primary" data-confirm-execute-btn>Confirm</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- Edit Quota Modal Dialog -->
+<dialog id="admin-edit-quota-dialog" class="cv-dialog" aria-labelledby="edit-quota-title">
+    <div class="cv-dialog-content">
+        <div class="admin-header-row" style="margin-bottom: 1rem; padding-bottom: 0.5rem;">
+            <div>
+                <h3 id="edit-quota-title" style="margin: 0;">Update Storage Quota</h3>
+                <span class="muted" data-quota-dialog-username>User: —</span>
+            </div>
+            <button type="button" class="link-button" data-dialog-close aria-label="Close dialog" style="font-size: 1.25rem;">✕</button>
+        </div>
+
+        <div class="admin-form-alert" data-quota-form-error style="display: none;"></div>
+
+        <form data-edit-quota-form novalidate>
+            <div class="admin-form-group">
+                <label for="edit-quota-input">Storage Quota (bytes) <span class="required" aria-hidden="true">*</span></label>
+                <input type="number" id="edit-quota-input" name="quota_bytes" min="0" step="1" required data-edit-quota-field>
+                <span class="admin-form-help">Enter quota in bytes (e.g. 104857600 for 100 MB, 1073741824 for 1 GB). Enter 0 to apply system default quota.</span>
+                <span class="form-field-error" data-error-edit-quota></span>
+            </div>
+
+            <div class="button-row dialog-actions" style="margin-top: 1.25rem;">
+                <button type="button" class="btn btn-secondary" data-dialog-close>Cancel</button>
+                <button type="submit" class="btn btn-primary" data-quota-submit-btn>Save Quota</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+{% include "_admin_delete_dialog.html" %}
+
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

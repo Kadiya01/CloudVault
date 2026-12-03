@@ -1,0 +1,152 @@
+{
+  "phase": "Stage 9.5 Phase 6",
+  "generated_at": "2026-12-02T21:37:36.8665565+01:00",
+  "project": "CloudVault",
+  "repository": "C:\\Users\\JAKADIYA\\Desktop\\CloudVault",
+  "branch": "stage6-frontend-refinements",
+  "head": "c1c739eab563c6a91fc8bc3bc9f32469c67215f7",
+  "recommended_acceptance_classification": "CONDITIONALLY ACCEPTED",
+  "unconditional_acceptance_supported": false,
+  "owner_waiver_recorded": false,
+  "requirements_summary": {
+    "total": 18,
+    "functional_total": 13,
+    "functional_passed": 13,
+    "nonfunctional_total": 5,
+    "nonfunctional_passed": 3,
+    "nonfunctional_blocked": 2
+  },
+  "requirements": {
+    "FR1": {"status": "PASS", "summary": "Register, log in, log out"},
+    "FR2": {"status": "PASS", "summary": "Upload and download own files"},
+    "FR3": {"status": "PASS", "summary": "Create folders, rename and move files"},
+    "FR4": {"status": "PASS", "summary": "Backup versions on upload/replacement", "limitation": "No separate in-place edit/replace endpoint; replacement occurs through version restore."},
+    "FR5": {"status": "PASS", "summary": "View version history and restore"},
+    "FR6": {"status": "PASS", "summary": "Recycle bin restore within 30 days"},
+    "FR7": {"status": "PASS", "summary": "Secret share link with expiry"},
+    "FR8": {"status": "PASS", "summary": "Per-user storage quota"},
+    "FR9": {"status": "PASS", "summary": "Admin add/disable/delete users and quotas"},
+    "FR10": {"status": "PASS", "summary": "Audit uploads, downloads, deletions and logins", "limitation": "Required events are logged; no admin audit viewer, export UI or automatic retention scheduler."},
+    "FR11": {"status": "PASS", "summary": "Admin verifies backups and identifies damage", "limitation": "Admin overview exposes aggregate verified, damaged and missing counts, not a dedicated per-copy damaged list."},
+    "FR12": {"status": "PASS", "summary": "Chunked resumable uploads"},
+    "FR13": {"status": "PASS", "summary": "Tags and filename/tag search"},
+    "NFR1": {"status": "PASS", "summary": "Hashed passwords and access control"},
+    "NFR2": {"status": "BLOCKED / NOT VERIFIED", "summary": "Simple interface works on phones", "reason": "No physical Android or iOS device was available; desktop responsive emulation is not physical-device evidence."},
+    "NFR3": {"status": "PASS", "summary": "No file loss on failed uploads"},
+    "NFR4": {"status": "PASS", "summary": "Upload progress for large files", "evidence": "Phase 2 real-browser 8 MiB upload with 25%, 50%, 75% and 100% progress states."},
+    "NFR5": {"status": "BLOCKED / NOT VERIFIED", "summary": "Runs on Windows and Linux", "reason": "No genuine Linux environment was available; Windows execution does not establish Linux portability."}
+  },
+  "automated_verification": {
+    "command": "venv\\Scripts\\python.exe -m pytest -q",
+    "exit_code": 0,
+    "passed": 215,
+    "failed": 0,
+    "skipped": 1,
+    "errors": 0,
+    "reported_duration": "185.56s (0:03:05)",
+    "wall_duration_seconds": 205.24,
+    "collected_tests": 216,
+    "skip_reason": "tests\\test_stage8_shares.py:403: Symbolic links are not supported in this environment",
+    "compileall_command": "venv\\Scripts\\python.exe -m compileall -q app tests",
+    "compileall_exit_code": 0,
+    "git_diff_check_exit_code": 0,
+    "git_diff_check_whitespace_errors": 0,
+    "git_diff_check_warnings": [
+      "browser_evidence/browser_test_summary.json: LF would be replaced by CRLF the next time Git touches it",
+      "static/js/uploads.js: LF would be replaced by CRLF the next time Git touches it"
+    ],
+    "source": "stage9_5_evidence/phase5/regression_results.json"
+  },
+  "browser_verification": {
+    "stage9_browser_matrix": {
+      "results": 34,
+      "passed": 33,
+      "failed": 1,
+      "failed_id": "D4-RACE",
+      "failed_actual": "Tab1: null, Tab2: error",
+      "page_errors": 0,
+      "server_errors": 0,
+      "console_errors": 5,
+      "network_failures": 1,
+      "screenshot_references": 15,
+      "missing_screenshot_references": 0,
+      "png_files_present": 19,
+      "unreferenced_png_files": 4,
+      "failed_result_interpretation": "Evidence-capture artifact after a successful upload can trigger window.location.reload; Phase 1 independently verifies the quota contention."
+    },
+    "phase1_d4_race": {
+      "normal_upload": {"runs": 20, "passed": 20, "failed": 0},
+      "resumable_complete": {"runs": 20, "passed": 20, "failed": 0},
+      "invariant_failures": 0,
+      "accepted_file_count_each_run": 1,
+      "final_used_bytes_each_run": 600,
+      "overall_passed": true
+    },
+    "phase2_nfr4": {
+      "overall_passed": true,
+      "browser_version": "158.0.8127.38",
+      "upload_size_bytes": 8388608,
+      "chunk_size_bytes": 2097152,
+      "chunk_count": 4,
+      "progress_targets": ["25%", "50%", "75%"],
+      "final_progress": "100%",
+      "quota_rejection_status": 409,
+      "quota_rejection_progress": "0%",
+      "screenshots_present": 6,
+      "screenshots_valid_png": 6
+    }
+  },
+  "blocked_verification": {
+    "NFR2": {
+      "classification": "BLOCKED / NOT VERIFIED",
+      "physical_android": false,
+      "physical_ios": false,
+      "emulation_used": false,
+      "source": "stage9_5_evidence/phase3_nfr2/device_availability.json"
+    },
+    "NFR5": {
+      "classification": "BLOCKED / NOT VERIFIED",
+      "linux_environment_available": false,
+      "installed_wsl_distribution": false,
+      "linux_tests_executed": false,
+      "source": "stage9_5_evidence/phase4_linux/linux_availability.json"
+    }
+  },
+  "conditions_for_acceptance": [
+    "Complete NFR2 physical Android/iOS verification or record an explicit owner waiver.",
+    "Complete NFR5 genuine-Linux verification or record an explicit owner waiver.",
+    "Correct the Windows version in README/docs/RTM and reconcile stale NFR4/NFR2/NFR5 statuses; Phase 6 did not modify existing reports or evidence.",
+    "Preserve the documented single-server, same-host backup, security and audit-retention limitations."
+  ],
+  "discrepancies_and_corrections": [
+    "README, docs/DEPLOYMENT.md and the RTM say Windows 11; actual verification host is Windows 10 Pro 10.0.19045.",
+    "The Stage 9 browser summary records one D4-RACE failure; Phase 1 independently passes both quota-contention scenarios 20/20 each.",
+    "The RTM still records NFR4 as Implemented, unverified and NFR2/NFR5 as In progress; Phase 5/6 assess NFR4 PASS and NFR2/NFR5 BLOCKED / NOT VERIFIED.",
+    "Phase 5 evidence_audit.json reports 19 screenshot references; the actual Stage 9 summary contains 15 non-null screenshot references. All 15 references exist, and 19 PNG files are present, including 4 supplementary unreferenced images.",
+    "Phase 1 JSON references temporary database/storage paths that no longer exist; its durable per-run results and final states remain in the JSON.",
+    "The RTM and README record an earlier 194.11s Stage 9 run; Phase 5 recorded a fresh 185.56s run with the same 215 passed, 1 skipped result."
+  ],
+  "limitations": [
+    "Single-server deployment with SQLite single-writer locking.",
+    "Backup storage is on the same host as primary storage; no off-site backup or disaster recovery.",
+    "No encryption at rest.",
+    "No rate limiting, account lockout, MFA, password reset or email verification.",
+    "No bundled production WSGI server; app.py is a development entry point.",
+    "No automatic audit-log retention, audit export UI or admin audit viewer.",
+    "No separate in-place file replace/edit endpoint.",
+    "No folder deletion or folder-level recycle-bin deletion.",
+    "Account deletion is application-level and does not erase host snapshots, backups, logs or external copies.",
+    "No load or stress benchmark; concurrency coverage is targeted.",
+    "One symbolic-link test is skipped on this Windows environment."
+  ],
+  "evidence": {
+    "phase_reports": "STAGE9_5_PHASE0_BASELINE.md through STAGE9_5_PHASE5_REGRESSION_AND_RECONCILIATION_REPORT.md",
+    "phase1": "stage9_5_evidence/phase1_d4_race.json",
+    "phase2": "stage9_5_evidence/phase2_nfr4_browser.json",
+    "phase3": "stage9_5_evidence/phase3_nfr2/",
+    "phase4": "stage9_5_evidence/phase4_linux/",
+    "phase5": "stage9_5_evidence/phase5/",
+    "stage9_browser": "browser_evidence_stage9/stage9_browser_summary.json",
+    "phase6_inventory": "stage9_5_evidence/phase6/evidence_inventory.json"
+  }
+}

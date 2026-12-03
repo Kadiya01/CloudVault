@@ -3,7 +3,7 @@
 CloudVault is a cloud-based file storage and backup system built with Python,
 Flask, SQLite, HTML/Jinja2, plain CSS and minimal vanilla JavaScript.
 
-This repository currently contains **Stages 1, 2, 3 and 4**:
+This repository contains the completed **Stage 1-9** implementation:
 
 - Stage 1: Project setup, database schema and storage directories.
 - Stage 1.1: Cross-user database integrity and transaction-safe initialisation.
@@ -13,9 +13,25 @@ This repository currently contains **Stages 1, 2, 3 and 4**:
   tags, filename/tag search and soft deletion to the recycle bin.
 - Stage 4: Resumable 2 MB chunked uploads with progress, resume, retry and
   expired-session cleanup.
+- Stage 5: Versioned SHA-256 backups, version restore and damaged-copy
+  detection.
+- Stage 6: Recycle-bin restore/permanent deletion and expiring secret share
+  links.
+- Stage 7: Administrator account creation, status/role/quota management and
+  transactional audit logging.
+- Stage 8: Intensive security, concurrency, integrity and failure-injection
+  testing with defect fixes.
+- Stage 9: Serialised quota enforcement, download checksum verification,
+  JSON API error handling, administrator account deletion and complete
+  upload/download/deletion/share-access auditing.
 
-Versioned backups, recycle-bin restore and file sharing are **not** implemented
-yet.
+Supporting Stage 9 documentation is in `docs/`:
+
+- `docs/API.md` - endpoints, authentication, CSRF and error contracts.
+- `docs/DEPLOYMENT.md` - setup, configuration and Linux verification status.
+- `docs/ACCOUNT_DELETION.md` - deletion semantics, quarantine and limitations.
+- `docs/BACKUP_RETENTION.md` - version, recycle-bin and backup retention rules.
+- `docs/AUDIT.md` - audit actions, guarantees and retention guidance.
 
 ## Requirements
 
@@ -72,6 +88,61 @@ The command prompts for username, email and password (password input is hidden
 and confirmed). The password is hashed before storage and is never printed.
 Username and email uniqueness are enforced.
 
+## Administration account management (Stage 7)
+
+Signed-in administrators can create and manage accounts through the admin API.
+All endpoints require an administrator session; mutations also require the CSRF
+token. Responses are JSON and never include password hashes or session data.
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/admin/overview` | Read-only system metrics |
+| `GET /api/admin/users` | Paginated, searchable and filterable user directory |
+| `GET /api/admin/users/<id>` | Single user details |
+| `POST /api/admin/users` | Create a standard user |
+| `PATCH /api/admin/users/<id>` | Update account status, role or quota |
+| `DELETE /api/admin/users/<id>` | Permanently delete a user and owned content |
+
+`PATCH` accepts any combination of `is_active` (boolean or `0`/`1`), `role`
+(`user` or `admin`) and `quota_bytes` (non-negative integer; `0` keeps the
+configured default quota). Empty requests, unknown fields and invalid values are
+rejected.
+
+Account enable/disable changes `users.is_active`. Disabling blocks sign-in and
+clears the account's existing session on its next request; public share links are
+unchanged by disabling an account. Role changes take effect on the target user's
+next request. Quota changes never delete existing files: reducing a quota below
+current usage only prevents further uploads until usage falls under the limit.
+
+Administrator protections are enforced server-side inside a
+`BEGIN IMMEDIATE` transaction: administrators cannot disable their own account or
+remove their own administrator role, and the last active administrator cannot be
+disabled or demoted (including concurrent attempts).
+
+Every successful change writes an `activity_logs` row in the same transaction
+with the acting administrator, target user, action, before/after values and IP
+address. Actions are `admin_user_created`, `admin_user_enabled`,
+`admin_user_disabled`, `admin_user_role_changed` and
+`admin_user_quota_changed`. If the audit insert fails, the account change is
+rolled back.
+
+### Permanent account deletion (FR9)
+
+`DELETE /api/admin/users/<id>` permanently removes a non-self account and all
+of its owned database rows: files, versions, shares, folders, tags, upload
+sessions and related activity links. The acting administrator is revalidated
+inside a `BEGIN IMMEDIATE` transaction so concurrent deletions cannot remove
+every active administrator. Self-deletion and removal of the last active
+administrator return `409`.
+
+Owned physical directories (`storage/<id>`, `backup/<id>` and temporary upload
+session directories) are atomically renamed into quarantine before the database
+delete, restored if the transaction fails, and purged after commit. The response
+reports `cleanup_complete` and `cleanup_failures`; a failed purge leaves data
+consistent but requires operator cleanup. Each deletion writes an
+`admin_user_deleted` audit row containing counts only (no paths or secrets).
+See `docs/ACCOUNT_DELETION.md`.
+
 ## Routes
 
 | Route | Method | Access |
@@ -82,6 +153,11 @@ Username and email uniqueness are enforced.
 | `/logout` | POST | Any authenticated user |
 | `/dashboard` | GET | Authenticated users |
 | `/admin` | GET | Administrators only |
+| `/admin/users` | GET | Administrators only |
+| `/admin/users/<id>` | GET | Administrators only |
+| `/api/admin/overview` | GET | Administrators only (JSON) |
+| `/api/admin/users` | GET, POST | Administrators only (JSON; CSRF header for POST) |
+| `/api/admin/users/<id>` | GET, PATCH, DELETE | Administrators only (JSON; CSRF header for PATCH/DELETE) |
 | `/files` | GET | Authenticated users |
 | `/folders/<id>` | GET | Authenticated owner |
 | `/folders` | POST | Authenticated users |
@@ -96,6 +172,20 @@ Username and email uniqueness are enforced.
 | `/tags` | POST | Authenticated users |
 | `/files/<id>/tags` | POST | Authenticated owner |
 | `/files/<id>/tags/<tag_id>/delete` | POST | Authenticated owner |
+| `/api/files/<id>/versions` | GET | Authenticated owner (JSON) |
+| `/api/files/<id>/versions/<version_id>/restore` | POST | Authenticated owner (JSON + CSRF header) |
+| `/recycle-bin` | GET | Authenticated users |
+| `/api/recycle-bin` | GET | Authenticated users (JSON) |
+| `/api/recycle-bin/files/<id>/restore` | POST | Authenticated owner (JSON + CSRF header) |
+| `/api/recycle-bin/files/<id>/delete` | POST | Authenticated owner (JSON + CSRF header) |
+| `/api/recycle-bin/purge` | POST | Authenticated users (JSON + CSRF header) |
+| `/shares` | GET | Authenticated users |
+| `/api/files/active` | GET | Authenticated users (JSON) |
+| `/api/shares` | GET, POST | Authenticated users (JSON; CSRF header for POST) |
+| `/api/shares/<id>/revoke` | POST | Authenticated owner (JSON + CSRF header) |
+| `/api/s/<token>` | GET | Public share metadata (JSON) |
+| `/s/<token>` | GET | Public share page |
+| `/s/<token>/download` | GET | Public share download |
 | `/api/uploads/start` | POST | Authenticated users (JSON + CSRF header) |
 | `/api/uploads/<session_id>/status` | GET | Authenticated session owner |
 | `/api/uploads/<session_id>/chunk/<n>` | PUT | Authenticated session owner (raw bytes + CSRF header) |
@@ -163,9 +253,19 @@ with no active uploads and repeatedly without side effects.
 - SHA-256 checksums are computed while streaming uploads in 64 KB chunks.
 - Uploads are written to `temporary_uploads/` first and atomically moved into
   place, so an interrupted write never appears as a complete file.
-- The per-user quota is enforced before a file is accepted and rechecked at
-  finalization; `used_bytes` is recalculated from the `files` table after
-  uploads and soft deletions.
+- Normal and resumable uploads serialise the final quota check and write inside
+  `BEGIN IMMEDIATE`; usage is recalculated from the `files` table so two
+  concurrent uploads cannot both exceed the quota.
+- Downloads re-verify the stored bytes against the accepted SHA-256 checksum
+  and size before serving content, for both private files and public shares.
+  Missing, malformed or mismatched checksum metadata blocks the download.
+- Unexpected database errors on `/api/` routes return generic JSON `500`
+  responses after rolling back the request connection; HTML routes keep their
+  rendered error page. Internal SQL, filesystem paths and tracebacks are never
+  returned to clients.
+- Uploads, downloads, soft deletions and public share opens/downloads write
+  `activity_logs` rows. Mutation audits commit atomically with the mutation;
+  read/download audits are best-effort and never block the response.
 - Upload-session routes require authentication and match `user_id` as well as
   the random upload ID, so another user's session returns 404.
 - Chunk numbers, indexes and sizes are validated on the server; temporary paths
@@ -187,28 +287,38 @@ quota of `0` fall back to this default in the current UI and upload check.
 
 ```text
 CloudVault/
-├── app.py                 Development entry point
-├── config.py              Environment-driven configuration
-├── requirements.txt       Flask + pytest
-├── schema.sql             Approved 11-table SQLite schema
-├── app/
-│   ├── __init__.py        Flask factory, CLI commands, app hooks
-│   ├── auth.py            Registration, login, roles, helpers
-│   ├── csrf.py            Minimal CSRF protection
-│   ├── database.py        Connections, initialisation, verification
-│   ├── files.py           File, folder and tag management
-│   └── uploads.py         Resumable upload API and expired-session cleanup
-├── instance/              SQLite database (runtime, ignored)
-├── storage/               Current files (runtime, ignored)
-├── backup/                Versioned backup copies (runtime, ignored)
-├── temporary_uploads/     Incomplete uploads and chunks (runtime, ignored)
-├── static/css/app.css     Plain CSS
-├── static/js/app.js       Minimal vanilla JavaScript (password, view, Data Saver)
-├── static/js/uploads.js   Chunked upload, progress, resume and retry UI
-├── templates/             Jinja2 templates (auth, files, detail, dashboard, admin)
-├── tests/                 Database and authentication tests (Stage 1–2)
-├── PROJECT_DEVELOPMENT_PROTOCOL.md
-└── REQUIREMENTS_TRACEABILITY_MATRIX.md
+|-- app.py                 Development entry point
+|-- config.py              Environment-driven configuration
+|-- requirements.txt       Flask + pytest
+|-- schema.sql             Approved 11-table SQLite schema
+|-- app/
+|   |-- __init__.py        Flask factory, CLI commands, app hooks
+|   |-- auth.py            Registration, login, roles, helpers
+|   |-- csrf.py            Minimal CSRF protection
+|   |-- database.py        Connections, initialisation, verification
+|   |-- files.py           File, folder, tag, quota and download logic
+|   |-- uploads.py         Resumable upload API and expired-session cleanup
+|   |-- versions.py        Version history/restore API
+|   |-- versioning.py      Initial backup creation and 5-version retention
+|   |-- shares.py          Share links, public page/download and access audits
+|   |-- recycle_bin.py     Soft-delete restore, permanent delete and purge
+|   |-- admin.py           Admin APIs/pages and permanent account deletion
+|   |-- audit.py           Atomic and best-effort activity logging
+|   |-- integrity.py       SHA-256 download verification
+|   `-- errors.py          API-aware JSON/HTML error handlers
+|-- docs/                  API, deployment, deletion, retention and audit docs
+|-- instance/              SQLite database (runtime, ignored)
+|-- storage/               Current files (runtime, ignored)
+|-- backup/                Versioned backup copies (runtime, ignored)
+|-- temporary_uploads/     Incomplete uploads and chunks (runtime, ignored)
+|-- static/css/app.css     Plain CSS
+|-- static/js/app.js       Minimal vanilla JavaScript (password, view, Data Saver)
+|-- static/js/uploads.js   Chunked upload, progress, resume and retry UI
+|-- static/js/admin.js     Admin API actions and confirm modal
+|-- templates/             Jinja2 templates (auth, files, admin, shares, errors)
+|-- tests/                 Stage 1-9 automated tests
+|-- PROJECT_DEVELOPMENT_PROTOCOL.md
+`-- REQUIREMENTS_TRACEABILITY_MATRIX.md
 ```
 
 ## Database
@@ -258,12 +368,21 @@ backup is out of scope for this project.
 python -m pytest -q
 ```
 
-Tests use isolated temporary databases and explicit test secrets; the
-development database is never used.
+Tests use isolated temporary databases, storage, backup and temporary-upload
+directories with explicit test secrets; the development database and project
+storage are never used.
 
-Current result: **66 passed** (Stage 1/1.1 database tests plus Stage 2
-authentication, access-control, CSRF and administrator CLI tests). Stage 3 and
-Stage 4 tests are deferred by the stage instructions. Stage 4 was checked with
-Python compilation, template parsing, route inspection, JavaScript syntax
-validation and an isolated temporary-database implementation smoke test; this
-is not formal pytest evidence.
+Current result: **215 passed, 1 skipped** on Windows 10 Pro `10.0.19045` /
+Python 3.14.10 (2026-12-02). This records the environment actually tested; it is
+not a minimum Windows version requirement. The suite covers Stage 1/1.1
+database constraints, Stage 2 authentication/access control/CSRF, Stage 3
+files/folders/tags/quota, Stage 4
+resumable uploads, Stage 5 versions/backup verification, Stage 6 recycle bin
+and shares, Stage 7 administration, Stage 8 security/regression scenarios, and
+Stage 9 quota serialisation, download integrity, JSON error handling, complete
+audit events and administrator account deletion. The skipped test requires
+creating a symbolic link, which some Windows configurations do not permit.
+Linux execution remains pending. NFR2 physical-device verification and NFR5
+Linux verification were deferred by the owner on 2026-12-02 and remain
+**BLOCKED / NOT VERIFIED**; they are not waived. See `docs/DEPLOYMENT.md` and
+`STAGE9_5_OWNER_DECISION.md`.

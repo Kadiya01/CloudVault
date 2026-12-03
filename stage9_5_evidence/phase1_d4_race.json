@@ -1,0 +1,3152 @@
+{
+  "phase": "Stage 9.5 Phase 1",
+  "test": "D4-RACE synchronized quota contention",
+  "generated_at_utc": "2026-12-01T18:37:19.028882+00:00",
+  "project_root": "C:\\Users\\JAKADIYA\\Desktop\\CloudVault",
+  "quota_bytes": 1000,
+  "requested_file_size_each": 600,
+  "normal_repeats": 20,
+  "resumable_repeats": 20,
+  "scenarios": {
+    "normal_upload": [
+      {
+        "iteration": 1,
+        "username": "normal_racer_1",
+        "user_id": 1,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 1,
+              "original_filename": "normal_1.txt",
+              "stored_filename": "c1b0d1318b754ce7b7805ef252803386",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "c1b0d1318b754ce7b7805ef252803386",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 2,
+        "username": "normal_racer_2",
+        "user_id": 2,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 2,
+              "original_filename": "normal_2.txt",
+              "stored_filename": "0b797fc26c1f4b228106de1ae123bd23",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "0b797fc26c1f4b228106de1ae123bd23",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 3,
+        "username": "normal_racer_3",
+        "user_id": 3,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 3,
+              "original_filename": "normal_3.txt",
+              "stored_filename": "87e088ef344a4d08a976d238e4d4dabb",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "87e088ef344a4d08a976d238e4d4dabb",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 4,
+        "username": "normal_racer_4",
+        "user_id": 4,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 4,
+              "original_filename": "normal_4.txt",
+              "stored_filename": "4d0ac74b4a6048379ab403743d1e6063",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "4d0ac74b4a6048379ab403743d1e6063",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 5,
+        "username": "normal_racer_5",
+        "user_id": 5,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 5,
+              "original_filename": "normal_5.txt",
+              "stored_filename": "8d9d038dd8ad4c7e877a88ab112f5afa",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "8d9d038dd8ad4c7e877a88ab112f5afa",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 6,
+        "username": "normal_racer_6",
+        "user_id": 6,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 6,
+              "original_filename": "normal_6.txt",
+              "stored_filename": "902978e810c74f749bf489f0aadab556",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "902978e810c74f749bf489f0aadab556",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 7,
+        "username": "normal_racer_7",
+        "user_id": 7,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 7,
+              "original_filename": "normal_7.txt",
+              "stored_filename": "65aab1c7e81347718d311a802f6f2842",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "65aab1c7e81347718d311a802f6f2842",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 8,
+        "username": "normal_racer_8",
+        "user_id": 8,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 8,
+              "original_filename": "normal_8.txt",
+              "stored_filename": "14de755ebfb145b0b1d7bbde87c1e5f2",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "14de755ebfb145b0b1d7bbde87c1e5f2",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 9,
+        "username": "normal_racer_9",
+        "user_id": 9,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 9,
+              "original_filename": "normal_9.txt",
+              "stored_filename": "9f8e7a3b102b4df8a169f81bdf024a11",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "9f8e7a3b102b4df8a169f81bdf024a11",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 10,
+        "username": "normal_racer_10",
+        "user_id": 10,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 10,
+              "original_filename": "normal_10.txt",
+              "stored_filename": "5ac4163b7d7e470a960861ec897036e8",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "5ac4163b7d7e470a960861ec897036e8",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 11,
+        "username": "normal_racer_11",
+        "user_id": 11,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 11,
+              "original_filename": "normal_11.txt",
+              "stored_filename": "d02aa663e3d44ad2986b2451d17f4bd4",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "d02aa663e3d44ad2986b2451d17f4bd4",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 12,
+        "username": "normal_racer_12",
+        "user_id": 12,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 12,
+              "original_filename": "normal_12.txt",
+              "stored_filename": "716e103e2d3947fbbca08b51ce201867",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "716e103e2d3947fbbca08b51ce201867",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 13,
+        "username": "normal_racer_13",
+        "user_id": 13,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 13,
+              "original_filename": "normal_13.txt",
+              "stored_filename": "f08efb72c30c4635871d31e5ebcce665",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "f08efb72c30c4635871d31e5ebcce665",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 14,
+        "username": "normal_racer_14",
+        "user_id": 14,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 14,
+              "original_filename": "normal_14.txt",
+              "stored_filename": "70529ccc0ee3479bae3e66bc942b6d8c",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "70529ccc0ee3479bae3e66bc942b6d8c",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 15,
+        "username": "normal_racer_15",
+        "user_id": 15,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 15,
+              "original_filename": "normal_15.txt",
+              "stored_filename": "f6a9adac25e448d082e0792e109caff4",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "f6a9adac25e448d082e0792e109caff4",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 16,
+        "username": "normal_racer_16",
+        "user_id": 16,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 16,
+              "original_filename": "normal_16.txt",
+              "stored_filename": "f12d648b340d4491b20cc12f6b24fa49",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "f12d648b340d4491b20cc12f6b24fa49",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 17,
+        "username": "normal_racer_17",
+        "user_id": 17,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 17,
+              "original_filename": "normal_17.txt",
+              "stored_filename": "deafbefdb1674a689a7ae1c0c78aecce",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "deafbefdb1674a689a7ae1c0c78aecce",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 18,
+        "username": "normal_racer_18",
+        "user_id": 18,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 18,
+              "original_filename": "normal_18.txt",
+              "stored_filename": "4d4245b3589645089c7d659494e4375e",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "4d4245b3589645089c7d659494e4375e",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 19,
+        "username": "normal_racer_19",
+        "user_id": 19,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 19,
+              "original_filename": "normal_19.txt",
+              "stored_filename": "cfae2d0e2ba7407790a90690d8c56f84",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "cfae2d0e2ba7407790a90690d8c56f84",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 20,
+        "username": "normal_racer_20",
+        "user_id": 20,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "barrier": "threading.Barrier(2) immediately before POST",
+        "client_results": [
+          {
+            "client": 0,
+            "http_status": 200,
+            "outcome": "quota_rejected",
+            "success_marker": false,
+            "quota_error_marker": true,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          },
+          {
+            "client": 1,
+            "http_status": 200,
+            "outcome": "accepted",
+            "success_marker": true,
+            "quota_error_marker": false,
+            "body_excerpt": "<!doctype html> <html lang=\"en\"> <head> <meta charset=\"utf-8\"> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> <meta name=\"csrf-token\" content=\"stage8-csrf-token\"> <title>My Files \u2014 CloudVault</title> <link rel=\"stylesh"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 20,
+              "original_filename": "normal_20.txt",
+              "stored_filename": "ee3b585de2bd4f3c9b98bb8fa1705574",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "ee3b585de2bd4f3c9b98bb8fa1705574",
+              "size": 600
+            }
+          ],
+          "temporary_part_files": []
+        },
+        "invariants": {
+          "two_responses": true,
+          "no_exceptions": true,
+          "both_http_200": true,
+          "exactly_one_accepted": true,
+          "exactly_one_quota_rejected": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "db_quota_unchanged": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "no_part_files": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      }
+    ],
+    "resumable_complete": [
+      {
+        "iteration": 1,
+        "username": "resumable_racer_1",
+        "user_id": 21,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "10052d988bff4190afd2252f72289d7f",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          },
+          {
+            "client": 1,
+            "upload_id": "a7f3cb7951e7438e83d1b75fec58d37e",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/21",
+              "download_url": "/files/21/download",
+              "file_id": 21,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_1_1.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "a7f3cb7951e7438e83d1b75fec58d37e"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/21\",\"download_url\":\"/files/21/download\",\"file_id\":21,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_1_1.txt"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 21,
+              "original_filename": "resumable_1_1.txt",
+              "stored_filename": "89ea541f92ac42ed818ecc2066631874",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "10052d988bff4190afd2252f72289d7f",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "a7f3cb7951e7438e83d1b75fec58d37e",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "89ea541f92ac42ed818ecc2066631874",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 2,
+        "username": "resumable_racer_2",
+        "user_id": 22,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "aa7e4e4f5ae84b70b7823cca646d2e9a",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/22",
+              "download_url": "/files/22/download",
+              "file_id": 22,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_2_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "aa7e4e4f5ae84b70b7823cca646d2e9a"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/22\",\"download_url\":\"/files/22/download\",\"file_id\":22,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_2_0.txt"
+          },
+          {
+            "client": 1,
+            "upload_id": "3007d0e8ded941a7895ccfda12372713",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 22,
+              "original_filename": "resumable_2_0.txt",
+              "stored_filename": "ea705bac181040a6a8d73061f5aeea19",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "3007d0e8ded941a7895ccfda12372713",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "aa7e4e4f5ae84b70b7823cca646d2e9a",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "ea705bac181040a6a8d73061f5aeea19",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 3,
+        "username": "resumable_racer_3",
+        "user_id": 23,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "765ea1aaa5bb4521bdf733c48fbe6f1b",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/23",
+              "download_url": "/files/23/download",
+              "file_id": 23,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_3_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "765ea1aaa5bb4521bdf733c48fbe6f1b"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/23\",\"download_url\":\"/files/23/download\",\"file_id\":23,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_3_0.txt"
+          },
+          {
+            "client": 1,
+            "upload_id": "f755f14731924504a418770a5d376cfc",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 23,
+              "original_filename": "resumable_3_0.txt",
+              "stored_filename": "059af23925c7457d889ddcb5fbee0b49",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "765ea1aaa5bb4521bdf733c48fbe6f1b",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "f755f14731924504a418770a5d376cfc",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "059af23925c7457d889ddcb5fbee0b49",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 4,
+        "username": "resumable_racer_4",
+        "user_id": 24,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "552f29fba64548799b30c9b80cebeabe",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/24",
+              "download_url": "/files/24/download",
+              "file_id": 24,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_4_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "552f29fba64548799b30c9b80cebeabe"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/24\",\"download_url\":\"/files/24/download\",\"file_id\":24,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_4_0.txt"
+          },
+          {
+            "client": 1,
+            "upload_id": "93853d218d2449a8a6b97af777853fc1",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 24,
+              "original_filename": "resumable_4_0.txt",
+              "stored_filename": "b732ad8d7b6c4b379e4920b272afdfbc",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "552f29fba64548799b30c9b80cebeabe",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "93853d218d2449a8a6b97af777853fc1",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "b732ad8d7b6c4b379e4920b272afdfbc",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 5,
+        "username": "resumable_racer_5",
+        "user_id": 25,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "285ba9e4868147b9951c5df9315621eb",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          },
+          {
+            "client": 1,
+            "upload_id": "aed45f0c57404fad825ec22d7a9abf0a",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/25",
+              "download_url": "/files/25/download",
+              "file_id": 25,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_5_1.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "aed45f0c57404fad825ec22d7a9abf0a"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/25\",\"download_url\":\"/files/25/download\",\"file_id\":25,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_5_1.txt"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 25,
+              "original_filename": "resumable_5_1.txt",
+              "stored_filename": "caf4058c58b54499b55fec701dcabe2d",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "285ba9e4868147b9951c5df9315621eb",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "aed45f0c57404fad825ec22d7a9abf0a",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "caf4058c58b54499b55fec701dcabe2d",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 6,
+        "username": "resumable_racer_6",
+        "user_id": 26,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "b13b28d6cb574ff192c030adbaa3f175",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/26",
+              "download_url": "/files/26/download",
+              "file_id": 26,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_6_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "b13b28d6cb574ff192c030adbaa3f175"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/26\",\"download_url\":\"/files/26/download\",\"file_id\":26,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_6_0.txt"
+          },
+          {
+            "client": 1,
+            "upload_id": "544204ca07934b6a9c30ae4c866aa9d6",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 26,
+              "original_filename": "resumable_6_0.txt",
+              "stored_filename": "0d7c36e5e58d421bb284bdc84f09ad50",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "544204ca07934b6a9c30ae4c866aa9d6",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "b13b28d6cb574ff192c030adbaa3f175",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "0d7c36e5e58d421bb284bdc84f09ad50",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 7,
+        "username": "resumable_racer_7",
+        "user_id": 27,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "da71be6e1d6a4b87ac42460b450acb49",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          },
+          {
+            "client": 1,
+            "upload_id": "a7efc4e436694c3d852e5e3eee7212e8",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/27",
+              "download_url": "/files/27/download",
+              "file_id": 27,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_7_1.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "a7efc4e436694c3d852e5e3eee7212e8"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/27\",\"download_url\":\"/files/27/download\",\"file_id\":27,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_7_1.txt"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 27,
+              "original_filename": "resumable_7_1.txt",
+              "stored_filename": "d5f04a3a476245958eb8b42207b70a9c",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "a7efc4e436694c3d852e5e3eee7212e8",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "da71be6e1d6a4b87ac42460b450acb49",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "d5f04a3a476245958eb8b42207b70a9c",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 8,
+        "username": "resumable_racer_8",
+        "user_id": 28,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "9da2d2e0956f48da919ebe20e4b5aac1",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/28",
+              "download_url": "/files/28/download",
+              "file_id": 28,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_8_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "9da2d2e0956f48da919ebe20e4b5aac1"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/28\",\"download_url\":\"/files/28/download\",\"file_id\":28,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_8_0.txt"
+          },
+          {
+            "client": 1,
+            "upload_id": "50f9684fa77e4ef09e20e848ab3f1a0f",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 28,
+              "original_filename": "resumable_8_0.txt",
+              "stored_filename": "e4e4a6e761a44779b9c9be1f47950448",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "50f9684fa77e4ef09e20e848ab3f1a0f",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "9da2d2e0956f48da919ebe20e4b5aac1",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "e4e4a6e761a44779b9c9be1f47950448",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 9,
+        "username": "resumable_racer_9",
+        "user_id": 29,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "05697eaa3cb84408ba0602ef71a87a13",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          },
+          {
+            "client": 1,
+            "upload_id": "3f7c54fc1c9e4aedbf86eea253f40f05",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/29",
+              "download_url": "/files/29/download",
+              "file_id": 29,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_9_1.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "3f7c54fc1c9e4aedbf86eea253f40f05"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/29\",\"download_url\":\"/files/29/download\",\"file_id\":29,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_9_1.txt"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 29,
+              "original_filename": "resumable_9_1.txt",
+              "stored_filename": "66a259c8564d4100bb6782e950af0244",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "05697eaa3cb84408ba0602ef71a87a13",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "3f7c54fc1c9e4aedbf86eea253f40f05",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "66a259c8564d4100bb6782e950af0244",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 10,
+        "username": "resumable_racer_10",
+        "user_id": 30,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "579cac90e2654780af88f6f9a5f7e23f",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          },
+          {
+            "client": 1,
+            "upload_id": "57d4a936b4d248aca8ba161f88db05c0",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/30",
+              "download_url": "/files/30/download",
+              "file_id": 30,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_10_1.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "57d4a936b4d248aca8ba161f88db05c0"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/30\",\"download_url\":\"/files/30/download\",\"file_id\":30,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_10_1.tx"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 30,
+              "original_filename": "resumable_10_1.txt",
+              "stored_filename": "f160f35aca3b458e86b12da358099384",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "579cac90e2654780af88f6f9a5f7e23f",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "57d4a936b4d248aca8ba161f88db05c0",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "f160f35aca3b458e86b12da358099384",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 11,
+        "username": "resumable_racer_11",
+        "user_id": 31,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "442a4ecc8ef44612a7a87b911cb857cd",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          },
+          {
+            "client": 1,
+            "upload_id": "b6726dfdc80249879dc7a9e2758300a2",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/31",
+              "download_url": "/files/31/download",
+              "file_id": 31,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_11_1.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "b6726dfdc80249879dc7a9e2758300a2"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/31\",\"download_url\":\"/files/31/download\",\"file_id\":31,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_11_1.tx"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 31,
+              "original_filename": "resumable_11_1.txt",
+              "stored_filename": "7482539ed2904928b586834cc4f6c504",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "442a4ecc8ef44612a7a87b911cb857cd",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "b6726dfdc80249879dc7a9e2758300a2",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "7482539ed2904928b586834cc4f6c504",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 12,
+        "username": "resumable_racer_12",
+        "user_id": 32,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "18d003a8dd674bb8bd576cfc17fcd75f",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/32",
+              "download_url": "/files/32/download",
+              "file_id": 32,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_12_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "18d003a8dd674bb8bd576cfc17fcd75f"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/32\",\"download_url\":\"/files/32/download\",\"file_id\":32,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_12_0.tx"
+          },
+          {
+            "client": 1,
+            "upload_id": "d38479614204402f8aaf2b30bdafa579",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 32,
+              "original_filename": "resumable_12_0.txt",
+              "stored_filename": "f028a78e351b4f71bcce9ebedb00f8ac",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "18d003a8dd674bb8bd576cfc17fcd75f",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "d38479614204402f8aaf2b30bdafa579",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "f028a78e351b4f71bcce9ebedb00f8ac",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 13,
+        "username": "resumable_racer_13",
+        "user_id": 33,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "fb5a807213094a7fb16b2144cd7f5fc3",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/33",
+              "download_url": "/files/33/download",
+              "file_id": 33,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_13_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "fb5a807213094a7fb16b2144cd7f5fc3"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/33\",\"download_url\":\"/files/33/download\",\"file_id\":33,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_13_0.tx"
+          },
+          {
+            "client": 1,
+            "upload_id": "3d4350c33afe49829c62ed265fba9c0c",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 33,
+              "original_filename": "resumable_13_0.txt",
+              "stored_filename": "43d70e5373854310b99b60fd021a4483",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "3d4350c33afe49829c62ed265fba9c0c",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "fb5a807213094a7fb16b2144cd7f5fc3",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "43d70e5373854310b99b60fd021a4483",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 14,
+        "username": "resumable_racer_14",
+        "user_id": 34,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "8b5adbd011124d0db50291b99bd8b990",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          },
+          {
+            "client": 1,
+            "upload_id": "395ece903a394aff94ac4582696c280c",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/34",
+              "download_url": "/files/34/download",
+              "file_id": 34,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_14_1.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "395ece903a394aff94ac4582696c280c"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/34\",\"download_url\":\"/files/34/download\",\"file_id\":34,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_14_1.tx"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 34,
+              "original_filename": "resumable_14_1.txt",
+              "stored_filename": "ae9137eb41ac45bdb3f32de4697870fa",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "395ece903a394aff94ac4582696c280c",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "8b5adbd011124d0db50291b99bd8b990",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "ae9137eb41ac45bdb3f32de4697870fa",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 15,
+        "username": "resumable_racer_15",
+        "user_id": 35,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "ece188be98bc4c7ca1fec7578d5d6b03",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/35",
+              "download_url": "/files/35/download",
+              "file_id": 35,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_15_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "ece188be98bc4c7ca1fec7578d5d6b03"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/35\",\"download_url\":\"/files/35/download\",\"file_id\":35,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_15_0.tx"
+          },
+          {
+            "client": 1,
+            "upload_id": "ddae3ae7d2aa4914bfc31ec912e7ed7c",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 35,
+              "original_filename": "resumable_15_0.txt",
+              "stored_filename": "e9dcd9ad52a541d0902cc7f20c8294c8",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "ddae3ae7d2aa4914bfc31ec912e7ed7c",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "ece188be98bc4c7ca1fec7578d5d6b03",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "e9dcd9ad52a541d0902cc7f20c8294c8",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 16,
+        "username": "resumable_racer_16",
+        "user_id": 36,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "015bc580c8db4395b5d920b1fde1b328",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/36",
+              "download_url": "/files/36/download",
+              "file_id": 36,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_16_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "015bc580c8db4395b5d920b1fde1b328"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/36\",\"download_url\":\"/files/36/download\",\"file_id\":36,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_16_0.tx"
+          },
+          {
+            "client": 1,
+            "upload_id": "524874124ed34804883b360a7e5401ef",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 36,
+              "original_filename": "resumable_16_0.txt",
+              "stored_filename": "c8483927e3744651948a77bd0e5fc3e7",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "015bc580c8db4395b5d920b1fde1b328",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "524874124ed34804883b360a7e5401ef",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "c8483927e3744651948a77bd0e5fc3e7",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 17,
+        "username": "resumable_racer_17",
+        "user_id": 37,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "edd834e76d9242b9835fe68aed8f65ca",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/37",
+              "download_url": "/files/37/download",
+              "file_id": 37,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_17_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "edd834e76d9242b9835fe68aed8f65ca"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/37\",\"download_url\":\"/files/37/download\",\"file_id\":37,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_17_0.tx"
+          },
+          {
+            "client": 1,
+            "upload_id": "7f75b67c146b45abbf2c02f62ff29c39",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 37,
+              "original_filename": "resumable_17_0.txt",
+              "stored_filename": "de74522f5ac84862a9ff5994e114b16b",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "7f75b67c146b45abbf2c02f62ff29c39",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "edd834e76d9242b9835fe68aed8f65ca",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "de74522f5ac84862a9ff5994e114b16b",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 18,
+        "username": "resumable_racer_18",
+        "user_id": 38,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "9fe2c090f56940b3848ef1d557321f9a",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/38",
+              "download_url": "/files/38/download",
+              "file_id": 38,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_18_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "9fe2c090f56940b3848ef1d557321f9a"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/38\",\"download_url\":\"/files/38/download\",\"file_id\":38,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_18_0.tx"
+          },
+          {
+            "client": 1,
+            "upload_id": "b0c491e8c348435cb6109a9ca188f785",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 38,
+              "original_filename": "resumable_18_0.txt",
+              "stored_filename": "30b50338a72f4af097fb380007c15123",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "9fe2c090f56940b3848ef1d557321f9a",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "b0c491e8c348435cb6109a9ca188f785",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "30b50338a72f4af097fb380007c15123",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 19,
+        "username": "resumable_racer_19",
+        "user_id": 39,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "d50acccdba4745498fefdf3c62008f32",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/39",
+              "download_url": "/files/39/download",
+              "file_id": 39,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_19_0.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "d50acccdba4745498fefdf3c62008f32"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/39\",\"download_url\":\"/files/39/download\",\"file_id\":39,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_19_0.tx"
+          },
+          {
+            "client": 1,
+            "upload_id": "2037e6e6856a4f3e913e8e7baeef5bf2",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 39,
+              "original_filename": "resumable_19_0.txt",
+              "stored_filename": "28c6d22f563a41138e39381c26f1c978",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "2037e6e6856a4f3e913e8e7baeef5bf2",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "d50acccdba4745498fefdf3c62008f32",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "28c6d22f563a41138e39381c26f1c978",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      },
+      {
+        "iteration": 20,
+        "username": "resumable_racer_20",
+        "user_id": 40,
+        "quota_bytes": 1000,
+        "requested_file_size": 600,
+        "setup_errors": [],
+        "barrier": "threading.Barrier(2) immediately before /complete",
+        "client_results": [
+          {
+            "client": 0,
+            "upload_id": "a0dd32d5a6644bdebaee2fdc4998ccf6",
+            "http_status": 409,
+            "json": {
+              "error": "This upload would exceed your storage quota."
+            },
+            "body_excerpt": "{\"error\":\"This upload would exceed your storage quota.\"}"
+          },
+          {
+            "client": 1,
+            "upload_id": "c1e28fe27826444ab3f95e907c834bed",
+            "http_status": 201,
+            "json": {
+              "checksum_sha256": "ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d",
+              "detail_url": "/files/40",
+              "download_url": "/files/40/download",
+              "file_id": 40,
+              "folder_id": null,
+              "mime_type": "text/plain",
+              "original_filename": "resumable_20_1.txt",
+              "size_bytes": 600,
+              "status": "completed",
+              "upload_id": "c1e28fe27826444ab3f95e907c834bed"
+            },
+            "body_excerpt": "{\"checksum_sha256\":\"ecf1d4b3ab041ac8922b328e7c68e290f628f4a88b1e6aeda5f7ab0f01c5789d\",\"detail_url\":\"/files/40\",\"download_url\":\"/files/40/download\",\"file_id\":40,\"folder_id\":null,\"mime_type\":\"text/plain\",\"original_filename\":\"resumable_20_1.tx"
+          }
+        ],
+        "exceptions": [],
+        "final_state": {
+          "db_quota_bytes": 1000,
+          "db_used_bytes": 600,
+          "db_file_count": 1,
+          "db_sum_size_bytes": 600,
+          "db_files": [
+            {
+              "id": 40,
+              "original_filename": "resumable_20_1.txt",
+              "stored_filename": "89ffeaa8d6d74c129be7756b27ce1d04",
+              "size_bytes": 600,
+              "status": "active"
+            }
+          ],
+          "upload_sessions": [
+            {
+              "upload_id": "a0dd32d5a6644bdebaee2fdc4998ccf6",
+              "status": "in_progress",
+              "received_bytes": 600,
+              "received_chunks": 1
+            },
+            {
+              "upload_id": "c1e28fe27826444ab3f95e907c834bed",
+              "status": "completed",
+              "received_bytes": 600,
+              "received_chunks": 1
+            }
+          ],
+          "audit_file_uploaded_count": 1,
+          "physical_files": [
+            {
+              "name": "89ffeaa8d6d74c129be7756b27ce1d04",
+              "size": 600
+            }
+          ]
+        },
+        "invariants": {
+          "setup_complete": true,
+          "two_responses": true,
+          "no_exceptions": true,
+          "exactly_one_completed_201": true,
+          "exactly_one_quota_409": true,
+          "db_file_count_one": true,
+          "db_used_bytes_equals_size": true,
+          "db_sum_equals_size": true,
+          "physical_file_count_one": true,
+          "physical_size_equals_size": true,
+          "audit_uploaded_once": true
+        },
+        "passed": true
+      }
+    ]
+  },
+  "summary": {
+    "normal_upload": {
+      "runs": 20,
+      "passed": 20,
+      "failed": 0,
+      "accepted_counts": [
+        1
+      ],
+      "final_db_file_counts": [
+        1
+      ],
+      "final_db_used_bytes": [
+        600
+      ]
+    },
+    "resumable_complete": {
+      "runs": 20,
+      "passed": 20,
+      "failed": 0,
+      "http_status_sets": [
+        [
+          201,
+          409
+        ]
+      ],
+      "final_db_file_counts": [
+        1
+      ],
+      "final_db_used_bytes": [
+        600
+      ]
+    },
+    "overall_passed": true
+  },
+  "database_path": "C:\\Users\\JAKADIYA\\AppData\\Local\\Temp\\cloudvault_stage9_5_phase1_gxbiy170\\instance\\phase1.db",
+  "storage_path": "C:\\Users\\JAKADIYA\\AppData\\Local\\Temp\\cloudvault_stage9_5_phase1_gxbiy170\\storage"
+}

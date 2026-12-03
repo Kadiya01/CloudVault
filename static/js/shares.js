@@ -73,7 +73,19 @@
                 return { key: "expired", label: "Expired", badgeClass: "status-warning" };
             }
         } catch (e) {}
+        if (share.is_unavailable) {
+            return { key: "unavailable", label: "Unavailable", badgeClass: "status-neutral" };
+        }
         return { key: "active", label: "Active", badgeClass: "status-success" };
+    }
+
+    function formatDateTimeLocal(date) {
+        var pad = function (n) { return n < 10 ? "0" + n : String(n); };
+        return date.getFullYear() + "-" +
+            pad(date.getMonth() + 1) + "-" +
+            pad(date.getDate()) + "T" +
+            pad(date.getHours()) + ":" +
+            pad(date.getMinutes());
     }
 
     function calculateExpiresAtUTC(preset, customValue) {
@@ -105,14 +117,9 @@
                     customExpiryInput.required = true;
                     // Default to 1 day from now
                     var defaultDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
-                    // Format for datetime-local: YYYY-MM-DDThh:mm
-                    var pad = function(n) { return n < 10 ? '0' + n : n; };
-                    customExpiryInput.min = new Date().toISOString().slice(0, 16);
-                    customExpiryInput.value = defaultDate.getFullYear() + '-' +
-                        pad(defaultDate.getMonth() + 1) + '-' +
-                        pad(defaultDate.getDate()) + 'T' +
-                        pad(defaultDate.getHours()) + ':' +
-                        pad(defaultDate.getMinutes());
+                    // datetime-local values are local wall-clock times, not UTC strings.
+                    customExpiryInput.min = formatDateTimeLocal(new Date());
+                    customExpiryInput.value = formatDateTimeLocal(defaultDate);
                 }
             } else {
                 if (customExpiryWrap) customExpiryWrap.style.display = "none";
@@ -128,15 +135,13 @@
             headers: { "Accept": "application/json" }
         })
         .then(function (res) {
-            if (res.status === 401) {
-                return res.json().then(function (body) {
-                    throw new Error(body.error || "Authentication required.");
-                }).catch(function (err) {
-                    throw new Error(err.message || "Authentication required.");
-                });
-            }
-            if (!res.ok) throw new Error("Could not load active files");
-            return res.json();
+            return res.json().catch(function () { return null; }).then(function (body) {
+                if (!res.ok) {
+                    var msg = (body && body.error) || (res.status === 401 ? "Authentication required." : "Could not load active files (HTTP " + res.status + ").");
+                    throw new Error(msg);
+                }
+                return body || {};
+            });
         })
         .then(function (data) {
             fileSelect.innerHTML = '<option value="">-- Choose a file to share --</option>';
@@ -153,7 +158,11 @@
             });
         })
         .catch(function (err) {
-            fileSelect.innerHTML = '<option value="">Select a file...</option>';
+            fileSelect.innerHTML = '<option value="">Could not load your files</option>';
+            setStatus(
+                "Could not load files available for sharing: " + (err.message || "Network error"),
+                "error"
+            );
         });
     }
 
@@ -169,15 +178,13 @@
             headers: { "Accept": "application/json" }
         })
         .then(function (res) {
-            if (res.status === 401) {
-                return res.json().then(function (body) {
-                    throw new Error(body.error || "Authentication required.");
-                }).catch(function (err) {
-                    throw new Error(err.message || "Authentication required.");
-                });
-            }
-            if (!res.ok) throw new Error("HTTP error " + res.status);
-            return res.json();
+            return res.json().catch(function () { return null; }).then(function (body) {
+                if (!res.ok) {
+                    var msg = (body && body.error) || (res.status === 401 ? "Authentication required." : "Request failed (HTTP " + res.status + ").");
+                    throw new Error(msg);
+                }
+                return body || {};
+            });
         })
         .then(function (data) {
             loadingEl.style.display = "none";
@@ -377,18 +384,12 @@
                 })
             })
             .then(function (res) {
-                if (res.status === 401) {
-                    return res.json().then(function (body) {
-                        throw new Error(body.error || "Authentication required.");
-                    }).catch(function (err) {
-                        throw new Error(err.message || "Authentication required.");
-                    });
-                }
-                return res.json().then(function (body) {
+                return res.json().catch(function () { return null; }).then(function (body) {
                     if (!res.ok) {
-                        throw new Error(body.error || "Failed to create share link (HTTP " + res.status + ")");
+                        var msg = (body && body.error) || (res.status === 401 ? "Authentication required." : "Failed to create share link (HTTP " + res.status + ").");
+                        throw new Error(msg);
                     }
-                    return body;
+                    return body || {};
                 });
             })
             .then(function (data) {
@@ -396,6 +397,7 @@
                 if (submitBtn) submitBtn.disabled = false;
                 setStatus("Share link created successfully!", "success");
                 form.reset();
+                if (customExpiryInput) customExpiryInput.required = false;
                 if (customExpiryWrap) customExpiryWrap.style.display = "none";
                 loadShares();
             })
@@ -461,18 +463,12 @@
             }
         })
         .then(function (res) {
-            if (res.status === 401) {
-                return res.json().then(function (body) {
-                    throw new Error(body.error || "Authentication required.");
-                }).catch(function (err) {
-                    throw new Error(err.message || "Authentication required.");
-                });
-            }
-            return res.json().then(function (body) {
+            return res.json().catch(function () { return null; }).then(function (body) {
                 if (!res.ok) {
-                    throw new Error(body.error || "Failed to revoke share (HTTP " + res.status + ")");
+                    var msg = (body && body.error) || (res.status === 401 ? "Authentication required." : "Failed to revoke share (HTTP " + res.status + ").");
+                    throw new Error(msg);
                 }
-                return body;
+                return body || {};
             });
         })
         .then(function (data) {

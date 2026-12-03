@@ -1,0 +1,67 @@
+Stage 9.5 Phase 3 - Physical-device availability detection
+Checked: 2026-12-01T21:07:08+01:00
+Host: DESKTOP-HCNFSPG
+OS: Microsoft Windows 10 Pro 10.0.19045
+
+COMMAND
+Get-Command adb
+RESULT
+Not found: The term 'adb' is not recognized as the name of a cmdlet,
+function, script file, or operable program.
+
+COMMAND
+Get-Command idevice_id
+RESULT
+Not found.
+
+COMMAND
+Get-Command xcrun
+RESULT
+Not found.
+
+COMMAND
+adb devices -l
+RESULT
+Not executed because adb is not installed.
+
+COMMAND
+Get-PnpDevice -PresentOnly
+FILTER
+FriendlyName matches Android, iPhone, iPad, Apple, MTP, ADB, Pixel, Samsung,
+Xiaomi, OnePlus, Oppo, Vivo, or Huawei; or class is AndroidUsbDeviceClass,
+WPD, or USB.
+RESULT
+No phone-like device found. Present USB entries were hubs, USB controllers and
+two generic USB Composite Devices. No Android, iPhone, iPad, MTP or ADB device
+was identified.
+
+COMMAND
+Get-CimInstance Win32_PnPEntity
+FILTER
+Name matches Android, iPhone, iPad, Apple, MTP, ADB, Pixel, Samsung, Xiaomi,
+OnePlus, Oppo, Vivo, or Huawei.
+RESULT
+No matching device.
+
+COMMAND
+Get-NetIPAddress -AddressFamily IPv4
+RESULT
+LAN address: 192.168.43.65, interface Wi-Fi, prefix length 24.
+
+COMMAND
+Invoke-WebRequest http://127.0.0.1:5000/login
+RESULT
+Unable to connect to the remote server. No CloudVault development server was
+running at detection time.
+
+COMMAND
+netstat -ano (ports 5000 and 5014)
+RESULT
+No listener found.
+
+DEVICE AVAILABILITY
+Android smartphone with Chrome: NOT AVAILABLE / BLOCKED
+iPhone or iPad with Safari: NOT AVAILABLE / BLOCKED
+
+Physical-device testing was not performed. No emulation was used as a
+substitute.

@@ -75,19 +75,23 @@
         }
     }
 
-    function computeRetentionInfo(deletedAtIso) {
-        if (!deletedAtIso) return { days: 30, text: "30 days left", isExpired: false };
+    function computeRetentionInfo(expiresAtIso, serverExpired) {
+        // The server is authoritative for retention eligibility.
+        if (serverExpired) {
+            return { days: 0, text: "Expired (> 30 days)", isExpired: true };
+        }
+        if (!expiresAtIso) return { days: 30, text: "30 days left", isExpired: false };
         try {
-            var deletedDate = new Date(deletedAtIso);
-            if (isNaN(deletedDate.getTime())) return { days: 30, text: "30 days left", isExpired: false };
-
-            // 30 days retention policy: retention deadline is deleted_at + 30 days
-            var expireDate = new Date(deletedDate.getTime() + (30 * 24 * 60 * 60 * 1000));
-            var now = new Date();
-            var diffMs = expireDate.getTime() - now.getTime();
+            var expireDate = new Date(expiresAtIso);
+            if (isNaN(expireDate.getTime())) {
+                return { days: 30, text: "30 days left", isExpired: false };
+            }
+            var diffMs = expireDate.getTime() - Date.now();
 
             if (diffMs <= 0) {
-                return { days: 0, text: "Expired (> 30 days)", isExpired: true };
+                // A client clock ahead of the server must not override the
+                // server's decision to keep the file restorable.
+                return { days: 0, text: "Less than 1 hr left", isExpired: false };
             }
             var days = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
             var hours = Math.ceil(diffMs / (1000 * 60 * 60));
@@ -167,17 +171,16 @@
             headers: { "Accept": "application/json" }
         })
         .then(function (res) {
-            if (res.status === 401) {
-                return res.json().then(function (body) {
-                    throw new Error(body.error || "Authentication required. Please log in.");
-                }).catch(function (err) {
-                    throw new Error(err.message || "Authentication required. Please log in.");
-                });
-            }
-            if (!res.ok) {
-                throw new Error("HTTP error " + res.status);
-            }
-            return res.json();
+            return res.json().catch(function () { return null; }).then(function (body) {
+                if (!res.ok) {
+                    var msg = (body && body.error) || (res.status === 401 ? "Authentication required. Please log in." : "Request failed (HTTP " + res.status + ").");
+                    throw new Error(msg);
+                }
+                if (!body) {
+                    throw new Error("Unexpected response from server.");
+                }
+                return body;
+            });
         })
         .then(function (data) {
             loadingEl.style.display = "none";
@@ -203,15 +206,13 @@
             return;
         }
 
-        var hasExpired = false;
-
         files.forEach(function (file) {
             var tr = document.createElement("tr");
 
-            var retention = computeRetentionInfo(file.deleted_at);
-            if (retention.isExpired) {
-                hasExpired = true;
-            }
+            // This countdown is informational only. The server decides both
+            // purge and restore eligibility.
+            var serverExpired = file.is_expired === true;
+            var retention = computeRetentionInfo(file.expires_at, serverExpired);
 
             // Filename
             var tdName = document.createElement("td");
@@ -256,7 +257,14 @@
             restoreBtn.type = "button";
             restoreBtn.className = "btn btn-secondary btn-sm";
             restoreBtn.textContent = "Restore";
-            restoreBtn.setAttribute("aria-label", "Restore " + (file.original_filename || "file"));
+            var restoreLabel = "Restore " + (file.original_filename || "file");
+            if (serverExpired) {
+                restoreBtn.disabled = true;
+                restoreBtn.title =
+                    "The 30-day retention period has expired; this file can no longer be restored.";
+                restoreLabel += " (retention period expired)";
+            }
+            restoreBtn.setAttribute("aria-label", restoreLabel);
             restoreBtn.addEventListener("click", function () {
                 promptRestore(file);
             });
@@ -285,8 +293,9 @@
         });
 
         tableWrapEl.style.display = "block";
+        // Show the action whenever deleted files exist; the server enforces the 30-day rule.
         if (purgeBtn) {
-            purgeBtn.style.display = hasExpired ? "inline-block" : "none";
+            purgeBtn.style.display = "inline-block";
         }
     }
 
@@ -357,16 +366,20 @@
             body: JSON.stringify(payload)
         })
         .then(function (res) {
-            return res.json().then(function (body) {
+            return res.json().catch(function () { return null; }).then(function (body) {
                 if (!res.ok) {
-                    throw new Error(body.error || "Action failed (HTTP " + res.status + ")");
+                    throw new Error((body && body.error) || "Action failed (HTTP " + res.status + ").");
+                }
+                if (!body) {
+                    throw new Error("Unexpected response from server.");
                 }
                 return body;
             });
         })
         .then(function (data) {
             isBusy = false;
-            setStatus(data.message || "Action completed successfully.", "success");
+            var statusType = data.success === false ? "error" : "success";
+            setStatus(data.message || "Action completed successfully.", statusType);
             loadRecycleBin();
         })
         .catch(function (err) {

@@ -28,8 +28,9 @@ from flask import (
 )
 from werkzeug.utils import secure_filename
 
-from . import database
+from . import audit, database
 from .auth import login_required
+from .integrity import verify_file
 from .versioning import create_initial_backup, remove_expired_backups
 
 bp = Blueprint("files", __name__)
@@ -453,27 +454,31 @@ def upload_file():
             flash("Empty files cannot be uploaded.", "error")
             return _redirect_folder(folder_id)
 
-        user_row = connection.execute(
-            "SELECT used_bytes, quota_bytes FROM users WHERE id = ?", (user_id,)
-        ).fetchone()
-        if user_row["used_bytes"] + size > _effective_quota(user_row):
-            flash(
-                "This upload would exceed your storage quota. Files in the "
-                "recycle bin still count until they are permanently removed.",
-                "error",
-            )
-            return _redirect_folder(folder_id)
-
         final_path = _user_storage_dir(user_id) / stored_name
         created_backup = None
         expired_backups = []
         try:
-            os.replace(temp_path, final_path)
-        except OSError:
-            flash("The file could not be saved. Please try again.", "error")
-            return _redirect_folder(folder_id)
+            # D4: serialise the quota check and the corresponding write. The
+            # previous check ran before any lock, so two concurrent uploads
+            # could both observe enough quota and collectively exceed it.
+            connection.execute("BEGIN IMMEDIATE")
+            user_row = connection.execute(
+                "SELECT quota_bytes FROM users WHERE id = ?", (user_id,)
+            ).fetchone()
+            current_used = connection.execute(
+                "SELECT COALESCE(SUM(size_bytes), 0) FROM files WHERE user_id = ?",
+                (user_id,),
+            ).fetchone()[0]
+            if current_used + size > _effective_quota(user_row):
+                connection.rollback()
+                flash(
+                    "This upload would exceed your storage quota. Files in the "
+                    "recycle bin still count until they are permanently removed.",
+                    "error",
+                )
+                return _redirect_folder(folder_id)
 
-        try:
+            os.replace(temp_path, final_path)
             cursor = connection.execute(
                 "INSERT INTO files (user_id, folder_id, original_filename, "
                 "stored_filename, size_bytes, mime_type, checksum_sha256) "
@@ -491,6 +496,19 @@ def upload_file():
             file_id = cursor.lastrowid
             created_backup, expired_backups = create_initial_backup(
                 connection, user_id, file_id, final_path
+            )
+            audit.record_activity(
+                connection,
+                user_id,
+                "file_uploaded",
+                "file",
+                file_id,
+                {
+                    "filename": safe_name,
+                    "size_bytes": size,
+                    "folder_id": folder_id,
+                    "source": "direct",
+                },
             )
             _recalculate_used_bytes(connection, user_id)
             connection.commit()
@@ -547,6 +565,32 @@ def download_file(file_id):
     if not path.is_file():
         flash("The stored file data is missing on the server.", "error")
         return redirect(url_for("files.file_detail", file_id=file_id))
+
+    # D5: never serve bytes that no longer match the accepted SHA-256 digest.
+    integrity_ok, _ = verify_file(
+        path, file_row["checksum_sha256"], file_row["size_bytes"]
+    )
+    if not integrity_ok:
+        current_app.logger.warning(
+            "Download integrity verification failed for file %s", file_id
+        )
+        flash(
+            "The stored file failed integrity verification and was not downloaded.",
+            "error",
+        )
+        return redirect(url_for("files.file_detail", file_id=file_id))
+
+    audit.try_record_activity(
+        connection,
+        user_id,
+        "file_downloaded",
+        "file",
+        file_id,
+        {
+            "filename": file_row["original_filename"],
+            "size_bytes": file_row["size_bytes"],
+        },
+    )
 
     return send_file(
         path,
@@ -607,15 +651,34 @@ def delete_file(file_id):
     connection = database.get_db()
     file_row = _get_file_or_404(connection, file_id, user_id)
 
-    connection.execute(
-        "UPDATE files SET status = 'deleted', deleted_at = "
-        "strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = "
-        "strftime('%Y-%m-%dT%H:%M:%fZ', 'now') "
-        "WHERE id = ? AND user_id = ? AND status = 'active'",
-        (file_id, user_id),
-    )
-    _recalculate_used_bytes(connection, user_id)
-    connection.commit()
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        cursor = connection.execute(
+            "UPDATE files SET status = 'deleted', deleted_at = "
+            "strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), updated_at = "
+            "strftime('%Y-%m-%dT%H:%M:%fZ', 'now') "
+            "WHERE id = ? AND user_id = ? AND status = 'active'",
+            (file_id, user_id),
+        )
+        if cursor.rowcount == 1:
+            audit.record_activity(
+                connection,
+                user_id,
+                "file_soft_deleted",
+                "file",
+                file_id,
+                {
+                    "filename": file_row["original_filename"],
+                    "size_bytes": file_row["size_bytes"],
+                },
+            )
+        _recalculate_used_bytes(connection, user_id)
+        connection.commit()
+    except sqlite3.Error:
+        connection.rollback()
+        current_app.logger.exception("Could not soft-delete file %s", file_id)
+        flash("The file could not be moved to the recycle bin. Please try again.", "error")
+        return _redirect_folder(file_row["folder_id"])
     flash("File moved to the recycle bin.", "success")
     return _redirect_folder(file_row["folder_id"])
 
